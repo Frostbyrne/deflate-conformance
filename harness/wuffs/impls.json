@@ -1,0 +1,5 @@
+{
+  "wuffs": ["bin/wuffs_harness"],
+  "isal": ["bin/isal_harness"],
+  "zopfli": ["bin/zopfli_harness"]
+}

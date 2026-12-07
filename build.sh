@@ -28,4 +28,5 @@ cc -O2 -g -I$TP/zlib -I$TP/zlib/contrib/puff -o harness/c/puff_harness harness/c
 (cd harness/js2 && npm ci --silent)
 if command -v dotnet >/dev/null; then (cd harness/dotnet && dotnet publish -c Release -o out -v q >/dev/null); else echo "skip dotnet"; fi
 if command -v zig >/dev/null; then (cd harness/zig && zig build-exe -O ReleaseSafe main.zig -femit-bin=zig_harness); else echo "skip zig"; fi
+for b in harness/*/build.sh; do [ -f "$b" ] || continue; if (cd "$(dirname "$b")" && bash ./build.sh); then echo "built $b"; else echo "::warning::plugin build failed: $b"; fi; done
 echo "build ok"

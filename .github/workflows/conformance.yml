@@ -28,7 +28,7 @@ jobs:
       - uses: ./.github/actions/setup
       - run: JOBS=4 ./build.sh
       - name: Pack built harnesses
-        run: tar czf harnesses.tgz harness/c/c_harness harness/c/puff_harness harness/rust/target/release/rust_harness harness/rust2/target/release/rust2_harness harness/go/go_harness harness/js/node_modules harness/js2/node_modules harness/dotnet/out harness/zig/zig_harness
+        run: tar czf harnesses.tgz harness/c/c_harness harness/c/puff_harness harness/rust/target/release/rust_harness harness/rust2/target/release/rust2_harness harness/go/go_harness harness/js/node_modules harness/js2/node_modules harness/dotnet/out harness/zig/zig_harness harness/*/bin
       - uses: actions/upload-artifact@v4
         with: {name: harnesses, path: harnesses.tgz, retention-days: 3}
 
@@ -83,7 +83,7 @@ jobs:
         run: |
           mkdir -p results
           timeout 19800 python3 driver/roundtrip.py --mode boundary --kinds ${{ matrix.kind }} \
-            --decompressors zlib,zlib-ng,libdeflate,miniz,miniz_oxide,zlib-rs,zune-inflate,libflate,fdeflate,yazi,go-stdlib,klauspost,node-zlib,pako,fflate,puff,dotnet,zig-std,rs-inflate,zlibjs,uzip \
+            --decompressors zlib,zlib-ng,libdeflate,miniz,miniz_oxide,zlib-rs,zune-inflate,libflate,fdeflate,yazi,go-stdlib,klauspost,node-zlib,pako,fflate,puff,dotnet,zig-std,rs-inflate,zlibjs,uzip,lodepng,tinf,uzlib,stb-image,wuffs,isal,flate2,async-compression,pgzip \
             > results/roundtrip-${{ matrix.kind }}.log 2>&1 || echo "exit $?" >> results/roundtrip-${{ matrix.kind }}.log
       - uses: actions/upload-artifact@v4
         if: always()

@@ -26,7 +26,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "ok",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "ok",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -56,7 +70,21 @@
    "rs-inflate": "ok-partial(0)",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "error"
+   "uzip": "error",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok-partial(0)",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -86,7 +114,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -116,7 +158,21 @@
    "rs-inflate": "ok-partial(28)",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "ok-WRONG(29)"
+   "uzip": "ok-WRONG(29)",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok-WRONG(29)",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -146,7 +202,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "ok",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "ok",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -176,7 +246,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "error"
+   "uzip": "error",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -206,7 +290,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "ok",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -236,7 +334,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok-partial(0)",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -266,7 +378,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "error"
+   "uzip": "error",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -296,7 +422,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "ok",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "ok",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -326,7 +466,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "ok-extra(3)",
-   "uzip": "ok-extra(3)"
+   "uzip": "ok-extra(3)",
+   "tiny-inflate-fixed": "error",
+   "flate2": "ok-extra(3)",
+   "async-compression": "ok-extra(3)",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "crash",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -356,7 +510,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "ok-extra(4)"
+   "uzip": "ok-extra(4)",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok-extra(4)",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -386,7 +554,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "ok-extra(259)",
-   "uzip": "ok-extra(1000)"
+   "uzip": "ok-extra(1000)",
+   "tiny-inflate-fixed": "error",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok-extra(1)",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -416,7 +598,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "ok",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "ok",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "crash",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -446,7 +642,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "ok",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -476,7 +686,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "ok",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -493,7 +717,7 @@
    "zune-inflate": "error",
    "libflate": "error",
    "fdeflate": "error",
-   "yazi": "ok",
+   "yazi": "error",
    "go-stdlib": "error",
    "klauspost": "error",
    "node-zlib": "error",
@@ -506,7 +730,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "error",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -536,7 +774,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok-WRONG(852)"
+   "uzip": "ok-WRONG(852)",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "error",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -566,7 +818,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok-WRONG(900)"
+   "uzip": "ok-WRONG(900)",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "error",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -596,7 +862,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -626,7 +906,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -656,7 +950,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -686,7 +994,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "ok",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "ok",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -704,8 +1026,8 @@
    "libflate": "error",
    "fdeflate": "error",
    "yazi": "error",
-   "go-stdlib": "ok",
-   "klauspost": "ok",
+   "go-stdlib": "error",
+   "klauspost": "error",
    "node-zlib": "error",
    "pako": "error",
    "fflate": "error",
@@ -716,7 +1038,21 @@
    "rs-inflate": "error",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "error"
+   "uzip": "error",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "error",
+   "stb-image-write": "n/a",
+   "sinfl": "crash",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -746,7 +1082,21 @@
    "rs-inflate": "ok",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "ok"
+   "uzip": "ok",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "n/a",
+   "lodepng": "error",
+   "tinf": "error",
+   "uzlib": "ok",
+   "stb-image": "ok",
+   "stb-image-write": "n/a",
+   "sinfl": "error",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -776,7 +1126,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "ok",
+   "lodepng": "n/a",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -806,7 +1170,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -836,7 +1214,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -866,7 +1258,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -896,7 +1302,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -926,7 +1346,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "ok",
+   "lodepng": "n/a",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -956,7 +1390,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "ok",
+   "lodepng": "n/a",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -986,7 +1434,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "ok",
+   "lodepng": "n/a",
+   "tinf": "ok",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1016,7 +1478,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1046,7 +1522,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "ok",
+   "pgzip": "ok",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1076,7 +1566,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1106,7 +1610,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1136,7 +1654,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1166,7 +1698,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "ok",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "error",
+   "async-compression": "error",
+   "pgzip": "error",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "error",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "error",
+   "isal": "error",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1196,7 +1742,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok-partial(900)",
+   "async-compression": "ok-partial(900)",
+   "pgzip": "ok-partial(900)",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "ok-partial(900)",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok-partial(900)",
+   "isal": "ok-partial(900)",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1226,7 +1786,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "ok",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  },
  {
@@ -1256,7 +1830,21 @@
    "rs-inflate": "n/a",
    "rs-deflate": "n/a",
    "zlibjs": "error",
-   "uzip": "n/a"
+   "uzip": "n/a",
+   "tiny-inflate-fixed": "n/a",
+   "flate2": "ok",
+   "async-compression": "ok",
+   "pgzip": "ok",
+   "lodepng": "n/a",
+   "tinf": "error",
+   "uzlib": "ok",
+   "stb-image": "n/a",
+   "stb-image-write": "n/a",
+   "sinfl": "n/a",
+   "sdefl": "n/a",
+   "wuffs": "ok",
+   "isal": "ok",
+   "zopfli": "n/a"
   }
  }
 ]

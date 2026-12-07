@@ -1,0 +1,5 @@
+{
+  "flate2": ["bin/framing_harness", "flate2"],
+  "async-compression": ["bin/framing_harness", "async-compression"],
+  "pgzip": ["bin/pgzip_harness", "pgzip"]
+}

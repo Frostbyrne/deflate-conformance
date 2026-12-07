@@ -1,0 +1,6 @@
+{
+  "stb-image": ["bin/stb_harness", "stb_image"],
+  "stb-image-write": ["bin/stb_harness", "stb_image_write"],
+  "sinfl": ["bin/vurtun_harness", "sinfl"],
+  "sdefl": ["bin/vurtun_harness", "sdefl"]
+}

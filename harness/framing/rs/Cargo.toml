@@ -1,0 +1,15 @@
+[package]
+name = "framing_harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# Exact pins. flate2 uses its default backend (rust_backend = miniz_oxide).
+[dependencies]
+flate2 = "=1.1.11"
+async-compression = { version = "=0.4.54", features = ["tokio", "deflate", "zlib", "gzip"] }
+tokio = { version = "=1.54.1", features = ["rt", "io-util"] }
+
+[profile.release]
+debug = 1
+overflow-checks = true

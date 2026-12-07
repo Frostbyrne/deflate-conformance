@@ -1,0 +1,5 @@
+{
+  "lodepng": ["bin/lodepng_harness"],
+  "tinf": ["bin/tinf_harness"],
+  "uzlib": ["bin/uzlib_harness"]
+}

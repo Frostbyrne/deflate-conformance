@@ -111,3 +111,14 @@ IMPLS.update({
 
 # patched tiny-inflate (patches/tiny-inflate-0001-*.patch), to show the fix under the same fuzzing
 IMPLS["tiny-inflate-fixed"] = _JS + ["tinyinflatefixed"]
+
+# ---- plug-in harnesses: harness/<dir>/impls.json = {"name": ["argv0 (relative to that dir)", "arg", ...]} ----
+import glob as _glob
+import json as _json
+for _f in sorted(_glob.glob(os.path.join(H, "*", "impls.json"))):
+    _d = os.path.dirname(_f)
+    for _name, _argv in _json.load(open(_f)).items():
+        _a0 = _argv[0]
+        if not os.path.isabs(_a0) and ("/" in _a0 or os.path.exists(os.path.join(_d, _a0))):
+            _a0 = os.path.join(_d, _a0)
+        IMPLS[_name] = [_a0] + [(os.path.join(_d, x) if x.startswith("./") else x) for x in _argv[1:]]

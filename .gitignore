@@ -16,3 +16,5 @@ harness/js2/node_modules/
 results/roundtrip/
 __pycache__/
 *.pyc
+harness/*/bin/
+harness/*/vendor/
