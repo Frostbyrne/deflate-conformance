@@ -1,0 +1,87 @@
+From a245fe2a41c4056c3ea62081c6f26826d4409dde Mon Sep 17 00:00:00 2001
+From: James Byrne <660819+Frostbyrne@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 23:03:57 -0600
+Subject: [PATCH] inflate: accept a stored block whose LEN/NLEN end the input
+
+inflateNoCompression checked `bytepos + 4 >= size` before reading LEN and
+NLEN, which rejects a stored block whose four length bytes are the last
+bytes of the input (error 52). That is exactly what an empty final stored
+block looks like, and Go's compress/flate ends every stream with one, so
+lodepng_inflate rejected all raw DEFLATE output from Go (and zlib's raw
+output for empty input at level 0). The zlib path was unaffected because the
+Adler-32 trailer follows the deflate data.
+
+Use `>`; LEN bytes are already bounds-checked separately. Adds a unit test.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ lodepng.cpp          |  2 +-
+ lodepng_unittest.cpp | 32 ++++++++++++++++++++++++++++++++
+ 2 files changed, 33 insertions(+), 1 deletion(-)
+
+diff --git a/lodepng.cpp b/lodepng.cpp
+index 1a16e9e..5ddf437 100644
+--- a/lodepng.cpp
++++ b/lodepng.cpp
+@@ -1345,7 +1345,7 @@ static unsigned inflateNoCompression(ucvector* out, LodePNGBitReader* reader,
+   bytepos = (reader->bp + 7u) >> 3u;
+ 
+   /*read LEN (2 bytes) and NLEN (2 bytes)*/
+-  if(bytepos + 4 >= size) return 52; /*error, bit pointer will jump past memory*/
++  if(bytepos + 4 > size) return 52; /*error, bit pointer will jump past memory*/
+   LEN = (unsigned)reader->data[bytepos] + ((unsigned)reader->data[bytepos + 1] << 8u); bytepos += 2;
+   NLEN = (unsigned)reader->data[bytepos] + ((unsigned)reader->data[bytepos + 1] << 8u); bytepos += 2;
+ 
+diff --git a/lodepng_unittest.cpp b/lodepng_unittest.cpp
+index 4efb980..a94ed46 100644
+--- a/lodepng_unittest.cpp
++++ b/lodepng_unittest.cpp
+@@ -1194,6 +1194,37 @@ void testCompressZlib() {
+   testCompressStringZlib("lodepng_zlib_decompress(&out2, &outsize2, out, outsize, &lodepng_default_decompress_settings);", true);
+ }
+ 
++// A stored block whose LEN/NLEN are the last four bytes of the input, e.g. the
++// empty final stored block that ends Go's compress/flate output, or zlib's raw
++// deflate of empty input at level 0.
++void testInflateStoredBlockAtEnd() {
++  std::cout << "testInflateStoredBlockAtEnd" << std::endl;
++  unsigned char* out = 0;
++  size_t outsize = 0;
++
++  const unsigned char empty_stored[] = {0x01, 0x00, 0x00, 0xff, 0xff};
++  ASSERT_NO_PNG_ERROR(lodepng_inflate(&out, &outsize, empty_stored, sizeof(empty_stored),
++                                      &lodepng_default_decompress_settings));
++  ASSERT_EQUALS(0, outsize);
++  free(out); out = 0; outsize = 0;
++
++  /* Go's compress/flate output for "hello hello hello world" (level 6): a fixed
++     Huffman block followed by an empty final stored block. */
++  const unsigned char go_flate[] = {0xca, 0x48, 0xcd, 0xc9, 0xc9, 0x57, 0x40, 0x26, 0xcb, 0xf3,
++                                    0x8b, 0x72, 0x52, 0x00, 0x01, 0x00, 0x00, 0xff, 0xff};
++  ASSERT_NO_PNG_ERROR(lodepng_inflate(&out, &outsize, go_flate, sizeof(go_flate),
++                                      &lodepng_default_decompress_settings));
++  ASSERT_EQUALS(23, outsize);
++  assertTrue(memcmp(out, "hello hello hello world", 23) == 0);
++  free(out); out = 0; outsize = 0;
++
++  /* still an error when LEN/NLEN are cut short */
++  const unsigned char truncated[] = {0x01, 0x00, 0x00, 0xff};
++  assertTrue(lodepng_inflate(&out, &outsize, truncated, sizeof(truncated),
++                             &lodepng_default_decompress_settings) != 0);
++  free(out);
++}
++
+ void testDiskCompressZlib(const std::string& filename) {
+   std::cout << "testDiskCompressZlib: File " << filename << std::endl;
+ 
+@@ -4006,6 +4037,7 @@ void doMain() {
+ 
+   //Zlib
+   testCompressZlib();
++  testInflateStoredBlockAtEnd();
+   testHuffmanCodeLengths();
+   testCustomZlibCompress();
+   testCustomZlibCompress2();
+-- 
+2.55.0
+

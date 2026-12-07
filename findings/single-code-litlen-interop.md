@@ -1,6 +1,11 @@
-# fdeflate rejects a dynamic block whose only literal/length code is end-of-block
+# Interop: one-symbol literal/length codes (emitted by libflate, rejected by fdeflate and Wuffs)
 
-**Status:** confirmed on fdeflate 0.3.7 and on `main` at a13ea98 (2026-12-02). Not filed upstream.
+**Status:** confirmed on fdeflate 0.3.7, fdeflate `main` at a13ea98 (2026-12-02), and Wuffs v0.4.0-alpha.9 (`release/c/wuffs-v0.4.c`). Not filed upstream.
+
+**Who does what:**
+* libflate 2.3.2 *emits* this construct at the end of every stream (its final block is empty).
+* fdeflate and Wuffs *reject* it: fdeflate with `BadCodeLengthHuffmanTree`, Wuffs with `deflate: bad Huffman code (under-subscribed)`. Both deliberately allow the one-code case only for the distance tree. In Wuffs this is the `a_which == 1` branch in `init_huff`.
+* zlib, puff, libdeflate, zlib-ng, zlib-rs, miniz, miniz_oxide, Go, klauspost, .NET, Node, pako, fflate, ISA-L, lodepng, tinf, uzlib, stb_image and flate2 *accept* it.
 
 ## Reproducer
 
@@ -15,7 +20,7 @@ fdeflate::decompress_to_vec(&hex("789c05c081000000000090ff6b0000000001"))
 // Err(BadCodeLengthHuffmanTree)
 ```
 
-All 15 other decoders in the lab accept it and return 0 bytes. Every libflate stream ends with such a block, so fdeflate fails on all libflate zlib output: 21 of 3,000 fuzz cases and 6 round-trip inputs.
+Wuffs rejects the same bytes. Every other decoder in the lab accepts them and return 0 bytes. Every libflate stream ends with such a block, so fdeflate fails on all libflate zlib output: 21 of 3,000 fuzz cases and 6 round-trip inputs.
 
 ## What the stream contains
 
@@ -35,6 +40,10 @@ fdeflate's `huffman::build_table` handles zero- and one-symbol codes only when `
 
 PNG files written with libflate-based encoders cannot be decoded by the `png` crate, which uses fdeflate. Any encoder that ends a stream with an empty dynamic block containing only EOB is affected the same way.
 
-## Suggested fix
+## Suggested fixes
+
+Either side can fix this, and both are reasonable. libflate could emit a complete code (for example, give EOB and one unused literal length-1 codes), which makes its output decode everywhere. fdeflate and Wuffs could also accept the zlib/puff special case.
+
+For fdeflate:
 
 Allow the one-code case for the literal/length table when the single symbol is 256 with length 1. That symbol has to be 256, because `build_tables` already rejects tables where `code_lengths[256] == 0`. Any other bit pattern is an invalid code and should return an error.
