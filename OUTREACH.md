@@ -1,0 +1,60 @@
+# Outreach
+
+Upstream reports and patches ready to file. Filing from this account was blocked by the agent's permission checks: PR creation twice on 2026-12-06, and issue creation on 2026-12-07. **Nothing below has been filed.** Each item has a target, a title, a body, and links to evidence in this repo. Duplicate searches were done on 2026-12-06/07; check again before filing.
+
+## Log
+
+| Date | Item | Status |
+|---|---|---|
+| 2026-12-06 | tiny-inflate PR | blocked by permission check, not filed. Branch pushed: https://github.com/Frostbyrne/tiny-inflate/tree/fix-stored-block-and-truncation |
+| 2026-12-07 | lodepng issue | blocked by permission check, not filed |
+
+---
+
+## 1. tiny-inflate — pull request
+* **Target:** https://github.com/foliojs/tiny-inflate/compare/master...Frostbyrne:tiny-inflate:fix-stored-block-and-truncation
+* **Title:** Fix stored blocks on a byte boundary; reject truncated and invalid input
+* **Body:** [findings/tiny-inflate.md](findings/tiny-inflate.md). It fixes #4 (2018) and #8 (2020). Lead with the one-character `>` → `>=` fix, the WOFF font from #4 now decoding, and the hang on #8's file. Patch: [patches/tiny-inflate-0001-stored-block-boundary-truncation.patch](patches/tiny-inflate-0001-stored-block-boundary-truncation.patch). Also comment on #4 and #8 with a link to the PR.
+
+## 2. lodepng — issue (or a PR with the patch)
+* **Target:** https://github.com/lvandeve/lodepng/issues/new
+* **Title:** lodepng_inflate rejects raw streams ending with an empty stored block (all Go compress/flate output)
+* **Body:** [outreach/lodepng-issue.md](outreach/lodepng-issue.md). Patch: [patches/lodepng-0001-stored-block-at-end.patch](patches/lodepng-0001-stored-block-at-end.patch)
+
+## 3. zune-inflate — pull request
+* **Target:** https://github.com/etemesi254/zune-image (branch `dev`)
+* **Title:** inflate: refill before decoding an offset subtable entry in the fast loop
+* **Body:** the commit message in [patches/zune-inflate-0001-offset-subtable-refill.patch](patches/zune-inflate-0001-offset-subtable-refill.patch) plus [findings/zune-inflate.md](findings/zune-inflate.md). Valid streams panic (`range start index … out of range`) or return CorruptData. There is a 246-byte regression stream, and libdeflate refills at the same point.
+
+## 4. libflate — pull request
+* **Target:** https://github.com/sile/libflate
+* **Title:** gzip: compute FHCRC over the header bytes as written; verify ISIZE
+* **Body:** the commit message in [patches/libflate-0001-fhcrc-isize.patch](patches/libflate-0001-fhcrc-isize.patch) plus [findings/libflate.md](findings/libflate.md). `gzip -t` rejects libflate's FHCRC output (`header checksum 0x3de9 != computed checksum 0x2cc0`), and libflate rejects GNU gzip's.
+
+## 5. fdeflate — issue
+* **Target:** https://github.com/image-rs/fdeflate/issues/new
+* **Title:** Dynamic block whose only literal/length code is EOB (length 1) is rejected; zlib and puff accept it
+* **Body:** [findings/single-code-litlen-interop.md](findings/single-code-litlen-interop.md). Repro: the 18-byte zlib stream `789c05c081000000000090ff6b0000000001`, which is libflate's output for empty input.
+
+## 6. Wuffs — issue
+* **Target:** https://github.com/google/wuffs/issues/new
+* **Title:** std/deflate rejects a one-symbol literal/length code (EOB only) that zlib and puff accept
+* **Body:** same evidence as #5. Raw stream `05c081000000000090ff6b00` gives `deflate: bad Huffman code (under-subscribed)`. The exception in `init_huff` covers only `a_which == 1` (distance).
+
+## 7. libflate — issue (encoder side of #5/#6)
+* **Target:** https://github.com/sile/libflate/issues/new
+* **Title:** Encoder emits a one-symbol literal/length code for empty final blocks; fdeflate (png crate) and Wuffs reject it
+* **Body:** same evidence as #5. Suggest emitting a complete code, e.g. EOB plus one unused literal, both with length 1.
+
+## 8. stb — issue
+* **Target:** https://github.com/nothings/stb/issues/new
+* **Title:** stbi_zlib_compress produces an invalid zlib stream for empty input
+* **Body:** `stbi_zlib_compress("", 0, &n, 8)` returns `78 5e 00 00 00 01`: a header and Adler-32 with no deflate block, which zlib rejects ("incomplete or truncated stream"). The 2-byte fixed block costs more than the stored-block estimate for length 0, so stb chooses stored mode and then writes zero stored blocks. Suggested fix: always emit at least one block, e.g. an empty final stored block `01 00 00 ff ff`. PNG output is unaffected.
+
+## 9. vurtun/lib — issue
+* **Target:** https://github.com/vurtun/lib/issues/new
+* **Title:** sdefl: empty input produces an invalid stream (no block)
+* **Body:** `sdeflate(&s, out, "", 0, 8)` returns 0 bytes, and `zsdeflate` returns `78 01 00 00 00 01`. Neither contains a deflate block, so zlib rejects both. raylib's `CompressData` vendors sdefl.
+
+## Not fileable by an agent
+* **Zig std.compress.flate**: missing gzip/zlib checksum verification ([findings/zig-std-flate.md](findings/zig-std-flate.md)). Zig's contribution policy rejects LLM-generated issues, so a human would have to write and file it on codeberg.org/ziglang/zig.
