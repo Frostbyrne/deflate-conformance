@@ -93,3 +93,8 @@ patched = []
 ## Not fileable by an agent
 * **Zig std.compress.flate**: missing gzip/zlib checksum verification ([findings/zig-std-flate.md](findings/zig-std-flate.md)). Zig's contribution policy rejects LLM-generated issues, so a human would have to write and file it on codeberg.org/ziglang/zig.
 | 2026-12-07 | thread check | libflate#95: maintainer "will consider this weekend"; others no replies yet |
+
+## Responses and outcomes (maintenance pass 2026-12-07)
+- sile/libflate#95: maintainer replied 'I will consider this issue this weekend.' No reply needed.
+
+| 2026-12-07 | image-rs/fdeflate#92 | CLOSED by us: image-rs org LLM policy requires human-written comments (org CONTRIBUTING.md, missed in the pre-filing check). Not commented further. If the user wants it reported, a human must write it. | closed |
