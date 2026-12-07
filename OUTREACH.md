@@ -56,5 +56,28 @@ Upstream reports and patches ready to file. Filing from this account was blocked
 * **Title:** sdefl: empty input produces an invalid stream (no block)
 * **Body:** `sdeflate(&s, out, "", 0, 8)` returns 0 bytes, and `zsdeflate` returns `78 01 00 00 00 01`. Neither contains a deflate block, so zlib rejects both. raylib's `CompressData` vendors sdefl.
 
+## 10. Wuffs — issue (empty distance code)
+* **Target:** https://github.com/google/wuffs/issues/new
+* **Title:** std/deflate: a literal-only block with an empty distance code (HDIST=1, length 0) fails with "no Huffman codes"
+* **Body:** [findings/wuffs-empty-distance-code.md](findings/wuffs-empty-distance-code.md). Quote RFC 1951 §3.2.7 ("One distance code of zero bits means that there are no distance codes used at all"). 43-byte repro `05c0010400000080200000000000000000000000000d00000000000000000000000000000000000000a60c` decodes to `abba` in zlib, puff, libdeflate, Go and fdeflate. zlib.js emits this construct. The closest earlier issue is #66, which nigeltao fixed in 2022.
+
+## 11. RustSec advisory-db — "unmaintained" advisory for `inflate`
+* **Target:** https://github.com/rustsec/advisory-db (PR adding `crates/inflate/RUSTSEC-0000-0000.md`)
+* **Title:** inflate: unmaintained, silently drops output for some valid streams
+* **Body:**
+```toml
+[advisory]
+id = "RUSTSEC-0000-0000"
+package = "inflate"
+date = "2026-12-07"
+url = "https://github.com/Frostbyrne/deflate-conformance/blob/master/findings/inflate-crate.md"
+informational = "unmaintained"
+categories = []
+keywords = ["deflate", "zlib", "data-loss"]
+[versions]
+patched = []
+```
+> The `inflate` crate's repository (image-rs/inflate) has been archived since 2019. Version 0.4.5 returns `Ok` with empty output for some valid DEFLATE streams (e.g. `05ca2101000000009053fe6f2313`, which decodes to `b"4"`), and accepts truncated input. Alternatives: `miniz_oxide`, `fdeflate`, `zlib-rs`.
+
 ## Not fileable by an agent
 * **Zig std.compress.flate**: missing gzip/zlib checksum verification ([findings/zig-std-flate.md](findings/zig-std-flate.md)). Zig's contribution policy rejects LLM-generated issues, so a human would have to write and file it on codeberg.org/ziglang/zig.
