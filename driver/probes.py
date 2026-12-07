@@ -17,9 +17,19 @@ from impls import IMPLS, OK, UNSUP, FMT_NAMES, all_runners, ROOT  # noqa: E402
 PAYLOAD = b"The quick brown fox jumps over the lazy dog. " * 20
 
 
+_REF = None
+
+
 def raw(data=PAYLOAD, level=6):
-    c = zlib.compressobj(level, zlib.DEFLATED, -15)
-    return c.compress(data) + c.flush()
+    """Raw DEFLATE from the pinned madler/zlib harness, so probe bytes are identical everywhere
+    (Python's zlib module may be zlib-ng or another build and produce different streams)."""
+    global _REF
+    from impls import Runner
+    if _REF is None:
+        _REF = Runner("zlib")
+    st, out = _REF.compress(0, level, data)
+    assert st == "ok", out
+    return out
 
 
 def zwrap(body, data=PAYLOAD, cmf=0x78, flg=None, adler=None):
