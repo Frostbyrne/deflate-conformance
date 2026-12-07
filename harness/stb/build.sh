@@ -21,5 +21,5 @@ dfc2aadda6295f67f677587773f25e5bf8c8ad427ed0db7c518525c91e72e020  vendor/stb_ima
 SUMS
 CC=${CC:-cc}
 CFLAGS="-O2 -g -std=c99 -Ivendor -Wall -Wno-unused-function"
-nice -n 19 taskset -c 0 $CC $CFLAGS -o bin/stb_harness stb_harness.c -lm
-nice -n 19 taskset -c 0 $CC $CFLAGS -o bin/vurtun_harness vurtun_harness.c
+nice -n 19 $CC $CFLAGS -o bin/stb_harness stb_harness.c -lm
+nice -n 19 $CC $CFLAGS -o bin/vurtun_harness vurtun_harness.c

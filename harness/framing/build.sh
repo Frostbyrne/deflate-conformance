@@ -11,7 +11,7 @@ mkdir -p bin vendor
 # ---- Rust: vendor crates (per Cargo.lock) into vendor/cargo, build offline ----
 cd "$HERE/rs"
 nice -n 19 cargo vendor --locked --versioned-dirs "$HERE/vendor/cargo" > "$HERE/vendor/cargo-config.toml"
-nice -n 19 cargo build --release --locked --offline -j1 --config "$HERE/vendor/cargo-config.toml" \
+nice -n 19 cargo build --release --locked --offline -j${JOBS:-1} --config "$HERE/vendor/cargo-config.toml" \
   --target-dir "$HERE/vendor/target"
 cp "$HERE/vendor/target/release/framing_harness" "$HERE/bin/framing_harness"
 
@@ -19,5 +19,5 @@ cp "$HERE/vendor/target/release/framing_harness" "$HERE/bin/framing_harness"
 cd "$HERE/go"
 export GOMODCACHE="$HERE/vendor/gomod" GOFLAGS=-modcacherw GOTOOLCHAIN=local
 nice -n 19 go mod download
-nice -n 19 go build -p 1 -mod=readonly -o "$HERE/bin/pgzip_harness" .
+nice -n 19 go build -p ${JOBS:-1} -mod=readonly -o "$HERE/bin/pgzip_harness" .
 echo "built: $(ls "$HERE/bin")"

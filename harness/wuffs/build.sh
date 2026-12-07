@@ -30,7 +30,7 @@ fetch zopfli https://github.com/google/zopfli "$ZOPFLI_SHA"
 
 # ---- ISA-L (static lib via its plain Makefile, 1 job) ----
 if [ ! -f vendor/isa-l/bin/isa-l.a ]; then
-  (cd vendor/isa-l && $NICE make -j1 -f Makefile.unx lib)
+  (cd vendor/isa-l && $NICE make -j${JOBS:-1} -f Makefile.unx lib)
 fi
 
 CFLAGS="-O2 -g -Wall"
