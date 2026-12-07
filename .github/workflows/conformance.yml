@@ -3,8 +3,8 @@ on:
   workflow_dispatch:
     inputs:
       seeds_per_shard:
-        description: "decoderdiff seeds per fuzz shard (6 shards)"
-        default: "4000"
+        description: "decoderdiff seeds per fuzz shard (12 shards)"
+        default: "1500"
       seed_base:
         description: "first seed"
         default: "100000"
@@ -12,13 +12,13 @@ on:
     branches: [master]
     paths: ["harness/**", "driver/**", "build.sh", ".github/workflows/conformance.yml"]
 
-# Shared account: keep this project to <= 3 concurrent jobs and cancel superseded runs.
+# Shared account: <= 2 concurrent jobs per project, each under ~30 min.
 concurrency:
   group: conformance-${{ github.ref }}
   cancel-in-progress: true
 
 env:
-  SEEDS: ${{ github.event.inputs.seeds_per_shard || '3000' }}
+  SEEDS: ${{ github.event.inputs.seeds_per_shard || '1500' }}
   BASE: ${{ github.event.inputs.seed_base || '100000' }}
   DECOMPRESSORS: zlib,zlib-ng,libdeflate,miniz,miniz_oxide,zlib-rs,zune-inflate,libflate,fdeflate,yazi,go-stdlib,klauspost,node-zlib,pako,fflate,puff,dotnet,zig-std,rs-inflate,zlibjs,uzip,lodepng,tinf,uzlib,stb-image,wuffs,isal,flate2,async-compression,pgzip
 
@@ -41,10 +41,10 @@ jobs:
   run:
     needs: build
     runs-on: ubuntu-24.04
-    timeout-minutes: 340
+    timeout-minutes: 30
     strategy:
       fail-fast: false
-      max-parallel: 3
+      max-parallel: 2
       matrix:
         task:
           - fuzz-0
@@ -53,11 +53,27 @@ jobs:
           - fuzz-3
           - fuzz-4
           - fuzz-5
-          - rt-zeros,random,alpha2
-          - rt-alpha16,text,period1
-          - rt-period3,period258,period259
-          - rt-period32768,period32769,far32768
-          - rt-far32767,runs,mixed
+          - fuzz-6
+          - fuzz-7
+          - fuzz-8
+          - fuzz-9
+          - fuzz-10
+          - fuzz-11
+          - rt-zeros
+          - rt-random
+          - rt-alpha2
+          - rt-alpha16
+          - rt-text
+          - rt-period1
+          - rt-period3
+          - rt-period258
+          - rt-period259
+          - rt-period32768
+          - rt-period32769
+          - rt-far32768
+          - rt-far32767
+          - rt-runs
+          - rt-mixed
     steps:
       - uses: actions/checkout@v4
       - uses: ./.github/actions/setup
@@ -74,7 +90,7 @@ jobs:
             cp results/decoderdiff/ci-*.jsonl results/out/
           else
             K=${T#rt-}
-            timeout 19800 python3 driver/roundtrip.py --mode boundary --kinds "$K" --decompressors "$DECOMPRESSORS" \
+            timeout 1680 python3 driver/roundtrip.py --mode boundary --kinds "$K" --decompressors "$DECOMPRESSORS" \
               > "results/out/roundtrip-${K//,/_}.log" 2>&1 || echo "exit $?" >> "results/out/roundtrip-${K//,/_}.log"
           fi
       - uses: actions/upload-artifact@v4
