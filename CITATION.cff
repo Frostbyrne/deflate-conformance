@@ -7,11 +7,11 @@ authors:
 type: software
 repository-code: "https://github.com/Frostbyrne/deflate-conformance"
 license: MIT
-version: "0.9.0"
+version: "1.0.0"
 date-released: "2026-12-07"
 keywords: [deflate, zlib, gzip, conformance, differential-testing, fuzzing, rfc1951, rfc1950, rfc1952]
 abstract: >-
-  Runs 23+ DEFLATE/zlib/gzip implementations (C, Rust, Go, JavaScript, C#, Zig) through a
+  Runs 37 DEFLATE/zlib/gzip implementations (C, Rust, Go, JavaScript, C#, Zig) through a
   shared protocol and compares round-trips and decoder verdicts against madler/zlib, with a
   structure-aware stream generator, wrapper-level probes and a tracing reference decoder.
   Includes confirmed bugs with minimal reproducers and upstream-ready patches.
