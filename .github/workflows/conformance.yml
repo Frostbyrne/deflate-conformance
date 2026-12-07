@@ -1,0 +1,90 @@
+name: conformance
+on:
+  workflow_dispatch:
+    inputs:
+      seeds_per_shard:
+        description: "decoderdiff seeds per shard (20 shards)"
+        default: "2500"
+      seed_base:
+        description: "first seed"
+        default: "100000"
+  push:
+    branches: [master]
+    paths: ["harness/**", "driver/**", "build.sh", ".github/workflows/conformance.yml"]
+
+concurrency:
+  group: conformance-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  SEEDS: ${{ github.event.inputs.seeds_per_shard || '1000' }}
+  BASE: ${{ github.event.inputs.seed_base || '100000' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - run: JOBS=4 ./build.sh
+      - name: Pack built harnesses
+        run: tar czf harnesses.tgz harness/c/c_harness harness/c/puff_harness harness/rust/target/release/rust_harness harness/rust2/target/release/rust2_harness harness/go/go_harness harness/js/node_modules harness/js2/node_modules harness/dotnet/out harness/zig/zig_harness
+      - uses: actions/upload-artifact@v4
+        with: {name: harnesses, path: harnesses.tgz, retention-days: 3}
+
+  probes:
+    needs: build
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with: {name: harnesses}
+      - run: tar xzf harnesses.tgz && python3 driver/probes.py
+      - uses: actions/upload-artifact@v4
+        with: {name: probes, path: results/probes.json}
+
+  decoderdiff:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with: {name: harnesses}
+      - run: tar xzf harnesses.tgz
+      - name: Fuzz
+        run: |
+          START=$(( BASE + ${{ matrix.shard }} * SEEDS ))
+          python3 driver/decoderdiff.py --start $START --count $SEEDS --workers 4 --tag ci
+      - uses: actions/upload-artifact@v4
+        with: {name: "decoderdiff-${{ matrix.shard }}", path: results/decoderdiff/}
+
+  roundtrip:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 340
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [zeros, random, alpha2, alpha16, text, period1, period3, period258, period259, period32768, period32769, far32768, far32767, runs, mixed]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ./.github/actions/setup
+      - uses: actions/download-artifact@v4
+        with: {name: harnesses}
+      - run: tar xzf harnesses.tgz
+      - name: Round-trip
+        run: |
+          mkdir -p results
+          timeout 19800 python3 driver/roundtrip.py --mode boundary --kinds ${{ matrix.kind }} \
+            --decompressors zlib,zlib-ng,libdeflate,miniz,miniz_oxide,zlib-rs,zune-inflate,libflate,fdeflate,yazi,go-stdlib,klauspost,node-zlib,pako,fflate,puff,dotnet,zig-std,rs-inflate,zlibjs,uzip \
+            > results/roundtrip-${{ matrix.kind }}.log 2>&1 || echo "exit $?" >> results/roundtrip-${{ matrix.kind }}.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: {name: "roundtrip-${{ matrix.kind }}", path: "results/"}
