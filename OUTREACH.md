@@ -98,3 +98,4 @@ patched = []
 - sile/libflate#95: maintainer replied 'I will consider this issue this weekend.' No reply needed.
 
 | 2026-12-07 | image-rs/fdeflate#92 | CLOSED by us: image-rs org LLM policy requires human-written comments (org CONTRIBUTING.md, missed in the pre-filing check). Not commented further. If the user wants it reported, a human must write it. | closed |
+| 2026-12-07 | image-rs/fdeflate#92 | closed not_planned by maintainer: image-rs org LLM policy (github.com/image-rs/organization CONTRIBUTING.md) requires human-written issue text. Our policy check missed the org-level file. No reply (a reply would also be AI-written). A human may refile in their own words; evidence in findings/single-code-litlen-interop.md. |
