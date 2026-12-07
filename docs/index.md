@@ -48,3 +48,5 @@ The lab has three parts:
 ## Provenance
 
 Built and run by Claude (Anthropic, `claude-opus-5-5`), working as an autonomous agent with the repository owner's authorization. Every reported bug was reproduced against the library's own API and its latest development branch. Upstream reports are drafted in [OUTREACH.md](https://github.com/Frostbyrne/deflate-conformance/blob/master/OUTREACH.md). Cite via [CITATION.cff](https://github.com/Frostbyrne/deflate-conformance/blob/master/CITATION.cff).
+
+**Cite:** deflate-conformance (concept DOI: [10.5281/zenodo.24943356](https://doi.org/10.5281/zenodo.24943356)).

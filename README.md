@@ -1,5 +1,7 @@
 # deflate-conformance
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24943356.svg)](https://doi.org/10.5281/zenodo.24943356)
+
 A cross-implementation conformance and differential-testing lab for **DEFLATE (RFC 1951), zlib (RFC 1950) and gzip (RFC 1952)**.
 
 These formats sit under PNG, HTTP `Content-Encoding`, zip, PDF, git, npm tarballs and WOFF fonts. Most projects use one of a few dozen independent implementations, and each is usually fuzzed alone, against itself. This lab runs **37 implementations in C, Rust, Go, JavaScript, C# and Zig** on the same inputs and compares their behaviour with madler/zlib, the de-facto reference.
