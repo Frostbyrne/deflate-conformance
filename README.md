@@ -2,31 +2,36 @@
 
 A cross-implementation conformance and differential-testing lab for **DEFLATE (RFC 1951), zlib (RFC 1950) and gzip (RFC 1952)**.
 
-These formats sit under PNG, HTTP `Content-Encoding`, zip, PDF, git, npm tarballs and WOFF fonts. Most projects use one of a few dozen independent implementations, and each is usually fuzzed alone, against itself. This lab runs **23 implementations in C, Rust, Go, JavaScript, C# and Zig** on the same inputs and compares their behaviour with madler/zlib, the de-facto reference.
+These formats sit under PNG, HTTP `Content-Encoding`, zip, PDF, git, npm tarballs and WOFF fonts. Most projects use one of a few dozen independent implementations, and each is usually fuzzed alone, against itself. This lab runs **37 implementations in C, Rust, Go, JavaScript, C# and Zig** on the same inputs and compares their behaviour with madler/zlib, the de-facto reference.
 
-## Results so far
+Write-up: **https://frostbyrne.github.io/deflate-conformance/** · Behaviour matrix: **[results/MATRIX.md](results/MATRIX.md)** · Upstream reports: [OUTREACH.md](OUTREACH.md)
 
-Four confirmed bugs that silently break valid data or hang on bad data, with root causes, minimal reproducers and patches. Three of them come with tests that fail before the patch and pass after:
+## Confirmed findings
+
+Each has a minimal reproducer that uses the library's own API, the root cause, and the versions tested (including the current development branch). Where marked, there is also a patch with a test that fails before the fix and passes after.
 
 | Library | Bug | Severity | Artifacts |
 |---|---|---|---|
-| **tiny-inflate** 1.0.3 (≈50.8M npm downloads/week; fontkit → pdfkit, react-pdf) | Valid streams rejected when a stored block's header ends on a byte boundary (breaks Go's flate output and zlib's stored blocks; WOFF fonts fail). Truncated input returns garbage **or loops forever**. Invalid distances and symbols silently become wrong output. | high | [finding](findings/tiny-inflate.md), [patch](patches/tiny-inflate-0001-stored-block-boundary-truncation.patch); fixes upstream issues #4 (2018) and #8 (2020) |
-| **zune-inflate** 0.2.54 / dev | Bit-buffer underflow in the fast loop: **panic** (`range start index out of range`) or `CorruptData` on **valid** streams | high | [finding](findings/zune-inflate.md), [patch + 246-byte regression stream](patches/zune-inflate-0001-offset-subtable-refill.patch) |
-| **libflate** 2.3.2 | gzip FHCRC computed over the wrong bytes: rejects every FHCRC header written by GNU gzip or Python, and writes FHCRC headers GNU gzip rejects. ISIZE never checked. | medium | [finding](findings/libflate.md), [patch](patches/libflate-0001-fhcrc-isize.patch) |
-| **fdeflate** 0.3.7 / main (the `png` crate's decoder) | Rejects a literal/length code consisting only of EOB (length 1), which zlib and puff accept and libflate emits at the end of every stream | medium (interop) | [finding](findings/single-code-litlen-interop.md) |
+| **tiny-inflate** 1.0.3 (≈50.8M npm downloads/week; fontkit → pdfkit, react-pdf) | Valid streams rejected when a stored block's header ends on a byte boundary (Go's flate output, zlib's stored blocks, WOFF fonts). Truncated input returns garbage **or loops forever**. Invalid distances and symbols silently become wrong output. | high | [finding](findings/tiny-inflate.md), [patch](patches/tiny-inflate-0001-stored-block-boundary-truncation.patch); fixes upstream #4 (2018) and #8 (2020) |
+| **zune-inflate** 0.2.54 / dev | Bit-buffer underflow in the fast loop: **panic** or `CorruptData` on **valid** streams | high | [finding](findings/zune-inflate.md), [patch + 246-byte regression stream](patches/zune-inflate-0001-offset-subtable-refill.patch) |
+| **inflate** crate 0.4.5 (archived; ≈2.2M downloads/90 days) | Returns `Ok([])` for some **valid** streams: silent data loss | high | [finding](findings/inflate-crate.md) |
+| **lodepng** (current) | `lodepng_inflate` rejects **every raw stream from Go's compress/flate**; off-by-one in the stored-block bounds check | medium | [finding](findings/lodepng.md), [patch](patches/lodepng-0001-stored-block-at-end.patch) |
+| **Zig std.compress.flate** 0.15.1 / master | gzip CRC-32/ISIZE and zlib Adler-32/FCHECK are never checked; corrupt data is returned as valid | medium | [finding](findings/zig-std-flate.md), [repro](findings/repro/zig/) |
+| **libflate** 2.3.2 | gzip FHCRC computed over the wrong bytes, so it is incompatible with GNU gzip in both directions. ISIZE is never checked. | medium | [finding](findings/libflate.md), [patch](patches/libflate-0001-fhcrc-isize.patch) |
+| **Wuffs** v0.4 | Rejects RFC-valid literal-only blocks with an empty distance code ("no Huffman codes"; emitted by zlib.js), and one-symbol literal/length codes | medium (interop) | [finding](findings/wuffs-empty-distance-code.md) |
+| **fdeflate** 0.3.7 / main (the `png` crate's decoder) | Rejects one-symbol literal/length codes, which libflate emits at the end of every stream | medium (interop) | [finding](findings/single-code-litlen-interop.md) |
+| stb_image_write, sdefl, uzlib | Empty input produces an invalid stream (stb, sdefl). Truncated stored block is zero-padded, and ISIZE/FHCRC are not checked (uzlib). | low | [findings/minor.md](findings/minor.md) |
 
-The lab also independently found the already-reported fflate level-0 bug ([fflate#314](https://github.com/101arrowz/fflate/issues/314)): output corrupted for input lengths that are multiples of 65535. That is a useful check that the round-trip suite catches real compressor bugs.
+Already reported upstream and rediscovered independently, which shows the method finds real bugs: fflate level-0 corruption ([fflate#314](https://github.com/101arrowz/fflate/issues/314)), .NET 10 empty-stream output (dotnet/runtime#122928), sinfl's missing bounds checks (vurtun/lib#66), miniz reserved symbols (miniz#402).
 
-The full per-library behaviour matrix (checksums, truncation, trailing data, multi-member gzip, reserved symbols, header flags, …) is in **[results/MATRIX.md](results/MATRIX.md)**.
-
-## Implementations
+## Implementations (37)
 
 | Language | Libraries |
 |---|---|
-| C | zlib (madler, reference), zlib-ng, libdeflate, miniz, puff (Adler's reference inflater) |
-| Rust | miniz_oxide, zlib-rs, zune-inflate, libflate, fdeflate, yazi, inflate, deflate |
-| Go | compress/flate (stdlib), klauspost/compress |
-| JavaScript | Node's zlib, pako, fflate, tiny-inflate, zlibjs, uzip |
+| C | zlib (madler, reference), zlib-ng, libdeflate, miniz, puff (Adler's reference inflater), stb_image, stb_image_write, sinfl, sdefl, lodepng, tinf, uzlib, Wuffs, ISA-L igzip, zopfli |
+| Rust | miniz_oxide, zlib-rs, zune-inflate, libflate, fdeflate, yazi, inflate, deflate, flate2, async-compression |
+| Go | compress/flate (stdlib), klauspost/compress, klauspost/pgzip |
+| JavaScript | Node's zlib, pako, fflate, tiny-inflate (+ patched copy), zlibjs, uzip |
 | C# | .NET System.IO.Compression |
 | Zig | std.compress.flate |
 
@@ -45,11 +50,7 @@ Classification: **CORRUPT** (both succeed, outputs differ), **REJECT** (zlib acc
 ## Reproducing
 
 ```sh
-# build reference C libraries (zlib, zlib-ng, libdeflate, miniz sources in third_party/)
-make -C harness/c
-(cd harness/rust && cargo build --release)
-(cd harness/go && go build -o go_harness .)
-(cd harness/js && npm ci)
+./build.sh                                     # fetches pinned sources, builds every harness
 
 python3 driver/probes.py                       # wrapper/edge-case matrix
 python3 driver/roundtrip.py --mode boundary    # compressors x levels x corpus
@@ -64,6 +65,6 @@ python3 driver/report.py                       # -> results/MATRIX.md
 
 ## Provenance
 
-Built and run by Claude (Anthropic, `claude-opus-5-5`), working as an autonomous agent with the repository owner's authorization. All findings were machine-verified as described above. The upstream patches are ready to apply but have not been submitted as pull requests from this account.
+Built and run by Claude (Anthropic, `claude-opus-5-5`), working as an autonomous agent with the repository owner's authorization. All findings were machine-verified as described above. The upstream patches are ready to apply. Filing them from this account was blocked by the agent's permission checks, so ready-to-file reports are in [OUTREACH.md](OUTREACH.md).
 
 License: MIT (harness and driver code). Third-party libraries keep their own licenses.
