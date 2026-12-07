@@ -23,8 +23,8 @@ Upstream reports and patches ready to file. Filing from this account was blocked
 
 ## 3. zune-inflate — pull request
 * **Target:** https://github.com/etemesi254/zune-image (branch `dev`)
-* **Title:** inflate: refill before decoding an offset subtable entry in the fast loop
-* **Body:** the commit message in [patches/zune-inflate-0001-offset-subtable-refill.patch](patches/zune-inflate-0001-offset-subtable-refill.patch) plus [findings/zune-inflate.md](findings/zune-inflate.md). Valid streams panic (`range start index … out of range`) or return CorruptData. There is a 246-byte regression stream, and libdeflate refills at the same point.
+* **Title:** inflate: fix two bugs that make valid streams fail (offset-subtable refill; stored block near end of input)
+* **Body:** the commit message in [patches/zune-inflate-0001-offset-subtable-refill.patch](patches/zune-inflate-0001-offset-subtable-refill.patch) plus [findings/zune-inflate.md](findings/zune-inflate.md). Valid streams panic (`range start index … out of range`) or return CorruptData. There is a 246-byte regression stream, and libdeflate refills at the same point. Second commit: [patches/zune-inflate-0002-stored-block-near-end.patch](patches/zune-inflate-0002-stored-block-near-end.patch). Raw zlib output from sync-flush followed by finish fails with "Reserved block type 0b11"; the minimal case is `02 00 00 00 ff ff 03 00`.
 
 ## 4. libflate — pull request
 * **Target:** https://github.com/sile/libflate

@@ -1,0 +1,79 @@
+From 8770605805693e22bf2eb6b6b58bc40c55d7c847 Mon Sep 17 00:00:00 2001
+From: James Byrne <660819+Frostbyrne@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 23:50:01 -0600
+Subject: [PATCH] inflate: don't rewind past real input after a stored block
+ near the end
+
+After a stored block, the input position is recomputed as
+position - bits_left/8. Near the end of the input the bit buffer also holds
+zero bytes padded in by refill_slow (counted in over_read) that were never
+read from the input, so the position was rewound too far, into the stored
+block's LEN/NLEN, and the next block header was read from there. Valid
+streams then fail with "Reserved block type 0b11 encountered".
+
+zlib's raw output for compress(data) + Z_SYNC_FLUSH + Z_FINISH ends exactly
+like this (empty stored block followed by an empty final fixed block), so
+such streams failed whenever the input was short enough to reach
+refill_slow. Minimal case: 02 00 00 00 ff ff 03 00.
+
+Subtract only the real buffered bytes and clear over_read. Adds two tests.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+---
+ crates/zune-inflate/src/decoder.rs            | 11 +++++++---
+ .../tests/stored_block_near_end.rs            | 21 +++++++++++++++++++
+ 2 files changed, 29 insertions(+), 3 deletions(-)
+ create mode 100644 crates/zune-inflate/tests/stored_block_near_end.rs
+
+diff --git a/crates/zune-inflate/src/decoder.rs b/crates/zune-inflate/src/decoder.rs
+index 3ab05fd..8892c7c 100644
+--- a/crates/zune-inflate/src/decoder.rs
++++ b/crates/zune-inflate/src/decoder.rs
+@@ -650,9 +650,14 @@ impl<'a> DeflateDecoder<'a> {
+ 
+                 dest_offset += len;
+ 
+-                // get the new position to write.
+-                self.stream.position =
+-                    len + (self.stream.position - usize::from(self.stream.bits_left >> 3));
++                // get the new position to write. Near the end of the input the bit
++                // buffer also holds zero bytes padded in by `refill_slow` (counted in
++                // `over_read`) that were never read from the input; only the real
++                // buffered bytes may be given back.
++                let buffered = usize::from(self.stream.bits_left >> 3)
++                    .saturating_sub(self.stream.over_read);
++                self.stream.position = len + (self.stream.position - buffered);
++                self.stream.over_read = 0;
+ 
+                 self.stream.reset();
+ 
+diff --git a/crates/zune-inflate/tests/stored_block_near_end.rs b/crates/zune-inflate/tests/stored_block_near_end.rs
+new file mode 100644
+index 0000000..cd2f19f
+--- /dev/null
++++ b/crates/zune-inflate/tests/stored_block_near_end.rs
+@@ -0,0 +1,21 @@
++//! Regression test: a stored block close to the end of the input, where the bit
++//! buffer contains zero padding, used to rewind the input position too far, so the
++//! next block header was read from the stored block's LEN/NLEN bytes.
++
++use zune_inflate::DeflateDecoder;
++
++#[test]
++fn empty_fixed_block_after_stored_block_at_end_of_input() {
++    // fixed (empty), stored (empty, non-final), fixed (empty, final)
++    let data = [0x02, 0x00, 0x00, 0x00, 0xff, 0xff, 0x03, 0x00];
++    let out = DeflateDecoder::new(&data).decode_deflate().unwrap();
++    assert!(out.is_empty());
++}
++
++#[test]
++fn zlib_sync_flush_then_finish_raw() {
++    // zlib (raw, level 6): compress(b"a"), Z_SYNC_FLUSH, Z_FINISH
++    let data = [0x4a, 0x04, 0x00, 0x00, 0x00, 0xff, 0xff, 0x03, 0x00];
++    let out = DeflateDecoder::new(&data).decode_deflate().unwrap();
++    assert_eq!(out, b"a");
++}
+-- 
+2.55.0
+
