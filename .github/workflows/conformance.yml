@@ -8,9 +8,6 @@ on:
       seed_base:
         description: "first seed"
         default: "100000"
-  push:
-    branches: [master]
-    paths: ["harness/**", "driver/**", "build.sh", ".github/workflows/conformance.yml"]
 
 # Shared account: <= 2 concurrent jobs per project, each under ~30 min.
 concurrency:
