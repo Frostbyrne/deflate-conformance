@@ -114,25 +114,28 @@ Counts of disagreements with madler/zlib. REJECT = zlib accepts, library errors;
 
 Libraries not listed agreed with zlib on every generated stream.
 
-## Round-trip suite (195,840 distinct valid streams; input kinds: period32768, period32769, far32768; period3, period258, period259)
+## Round-trip suite (391,626 distinct valid streams; input kinds: alpha16, text, period1; far32767, runs, mixed; period32768, period32769, far32768; period3, period258, period259)
 
 Each compressor x format x level 0-9 over boundary-size inputs; zlib must reproduce the input, then every decoder must too. Rows count failures.
 
 | role | library | context | failures |
 |---|---|---|---|
-| decoder | lodepng | on go-stdlib | 646 |
-| decoder | wuffs | on zlibjs | 349 |
-| decoder | wuffs | on rs-deflate | 285 |
-| compressor | dotnet | empty input | 180 |
-| compressor | sdefl | empty input | 120 |
-| compressor | stb-image-write | empty input | 60 |
-| decoder | wuffs | on libflate | 48 |
-| compressor | zlibjs | empty input | 36 |
-| decoder | rs-inflate | on lodepng | 15 |
-| decoder | fdeflate | on libflate | 14 |
-| compressor | uzip | empty input | 12 |
-| compressor | fflate | non-empty input | 12 |
-| decoder | lodepng | on libflate | 6 |
-| decoder | rs-inflate | on zlibjs | 5 |
-| decoder | lodepng | on zlib | 2 |
-| decoder | fdeflate | on zlibjs | 2 |
+| decoder | lodepng | on go-stdlib | 1873 |
+| decoder | wuffs | on rs-deflate | 888 |
+| decoder | wuffs | on zlibjs | 551 |
+| compressor | dotnet | empty input | 360 |
+| compressor | sdefl | empty input | 240 |
+| compressor | stb-image-write | empty input | 120 |
+| decoder | wuffs | on libflate | 98 |
+| compressor | zlibjs | empty input | 72 |
+| compressor | zlibjs | non-empty input | 54 |
+| decoder | rs-inflate | on lodepng | 37 |
+| decoder | fdeflate | on libflate | 28 |
+| compressor | uzip | empty input | 24 |
+| compressor | fflate | non-empty input | 24 |
+| decoder | wuffs | on sdefl | 13 |
+| decoder | lodepng | on libflate | 12 |
+| decoder | rs-inflate | on zlibjs | 11 |
+| decoder | lodepng | on zlib | 4 |
+| decoder | fdeflate | on zlibjs | 4 |
+| decoder | rs-inflate | on libflate | 2 |
