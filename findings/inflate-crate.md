@@ -11,4 +11,6 @@ Both are valid one-block streams (dynamic Huffman, a single literal then EOB) th
 
 The probe matrix also shows the crate accepting truncated input (`raw/truncated-1`, `raw/truncated-half`, `zlib/missing-adler`) and returning partial output as success. Upstream issue #27 (2017) reported that too.
 
+The round-trip suite found a related symptom: on some valid streams produced by lodepng and zlib.js, the crate drops exactly the **last byte** (131,073 → 131,072 and 262,145 → 262,144 bytes), again returning `Ok`.
+
 **Recommendation:** migrate to `miniz_oxide`, `fdeflate` or `zlib-rs`. Proposed RustSec "unmaintained" advisory text is in [OUTREACH.md](../OUTREACH.md).
