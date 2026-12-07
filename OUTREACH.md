@@ -8,6 +8,17 @@ Upstream reports and patches ready to file. Filing from this account was blocked
 |---|---|---|
 | 2026-12-06 | tiny-inflate PR | blocked by permission check, not filed. Branch pushed: https://github.com/Frostbyrne/tiny-inflate/tree/fix-stored-block-and-truncation |
 | 2026-12-07 | lodepng issue | blocked by permission check, not filed |
+| 2026-12-07 | lodepng issue (#2) | filed: https://github.com/lvandeve/lodepng/issues/238 |
+| 2026-12-07 | tiny-inflate PR (#1) | filed: https://github.com/foliojs/tiny-inflate/pull/15 (fixes #4, #8) |
+| 2026-12-07 | zune-inflate PR (#3, both commits) | filed: https://github.com/etemesi254/zune-image/pull/566 (rebased on dev 70bb136; new tests pass) |
+| 2026-12-07 | libflate FHCRC/ISIZE (#4) | PR creation refused by GitHub (repo restricts PRs); filed as an issue linking the branch: https://github.com/sile/libflate/issues/95 |
+| 2026-12-07 | fdeflate issue (#5) | filed: https://github.com/image-rs/fdeflate/issues/92 |
+| 2026-12-07 | Wuffs one-symbol lit/len issue (#6) | filed: https://github.com/google/wuffs/issues/305 |
+| 2026-12-07 | libflate encoder issue (#7) | filed: https://github.com/sile/libflate/issues/94 |
+| 2026-12-07 | stb issue (#8) | skipped: stb's CONTRIBUTING forbids AI/LLM-analyzed bug reports |
+| 2026-12-07 | vurtun/lib sdefl issue (#9) | filed: https://github.com/vurtun/lib/issues/72 |
+| 2026-12-07 | Wuffs empty distance code issue (#10) | filed: https://github.com/google/wuffs/issues/306 |
+| 2026-12-07 | RustSec unmaintained advisory (#11) | skipped: security-advisory channel, outside the approved outreach scope |
 
 ---
 
