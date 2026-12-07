@@ -1,0 +1,20 @@
+# Wuffs std/deflate rejects literal-only blocks with an empty distance code ("no Huffman codes")
+
+**Status:** confirmed on Wuffs v0.4.0-alpha.9 (`release/c/wuffs-v0.4.c`). No existing issue found; the closest is google/wuffs#66, a related single-code-distance case fixed in 2022. Ready-to-file text is in [OUTREACH.md](../OUTREACH.md).
+
+RFC 1951 §3.2.7: *"One distance code of zero bits means that there are no distance codes used at all (the data is all literals)."* Wuffs returns `#deflate: no Huffman codes` for a dynamic block with HDIST=1 and that single distance code length set to 0, even when the block contains no matches.
+
+Minimal reproducer: 43 bytes, a raw stream that decodes to `abba` ([repro](repro/dist_empty.raw)):
+
+```
+05c0010400000080200000000000000000000000000d00000000000000000000000000000000000000a60c
+```
+
+| decoder | result |
+|---|---|
+| zlib, puff (Adler's reference), libdeflate, Go, fdeflate, and every other decoder in the lab | `abba` |
+| Wuffs | `deflate: no Huffman codes` |
+
+**Real-world producer:** zlib.js (imaya/zlib.js) emits empty distance codes for all-literal blocks, so Wuffs cannot decode some of its output. In the structural fuzzer this accounts for 61 of Wuffs' 104 rejections of valid streams (1,500 streams). The other 43 are the one-symbol literal/length case in [single-code-litlen-interop.md](single-code-litlen-interop.md).
+
+The check is in `init_huff`: when all code lengths are zero, it returns `no_huffman_codes` for both trees. For the distance tree (`a_which == 1`), an empty code should be accepted; using a distance symbol would then be a decode error, which is what zlib does.
