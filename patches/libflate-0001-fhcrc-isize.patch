@@ -1,0 +1,228 @@
+From c111c8a91224cae6d9c7ff5c67466064c659e253 Mon Sep 17 00:00:00 2001
+From: James Byrne <660819+Frostbyrne@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 21:59:44 -0600
+Subject: [PATCH] gzip: compute FHCRC over the header bytes as written; verify
+ ISIZE
+
+The header CRC16 was computed over a re-serialization of the header with
+is_verified set to false, so the FLG byte it covered lacked the FHCRC bit.
+RFC 1952 defines CRC16 as the low 16 bits of the CRC-32 of all header bytes
+before it, FLG included. As a result libflate rejected every FHCRC header
+written by GNU gzip or Python's gzip module, and headers written with
+HeaderBuilder::verify() were rejected by them (`gzip -t`: header checksum
+mismatch).
+
+The encoder now hashes the serialized fields it writes, and the decoder
+hashes the exact bytes it read, so unknown flag bits and extra-field
+encodings are covered as they appear in the stream.
+
+The decoder also never compared the trailer's ISIZE with the number of
+bytes produced; it now returns an error on mismatch (skipped under
+cfg(fuzzing), like the CRC-32 check).
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018R3GxMonGhPup1bhyjYEFm
+---
+ src/gzip.rs | 105 ++++++++++++++++++++++++++++++++++++++++++++--------
+ 1 file changed, 90 insertions(+), 15 deletions(-)
+
+diff --git a/src/gzip.rs b/src/gzip.rs
+index 274d85d..acd1804 100644
+--- a/src/gzip.rs
++++ b/src/gzip.rs
+@@ -25,6 +25,7 @@ use crate::finish::{Complete, Finish};
+ use crate::lz77;
+ use alloc::{ffi::CString, vec::Vec};
+ use no_std_io2::io;
++use no_std_io2::io::Read as _;
+ #[cfg(feature = "std")]
+ use std::time;
+ 
+@@ -353,19 +354,8 @@ impl Header {
+         .map(|e| e.0)
+         .sum()
+     }
+-    fn crc16(&self) -> u16 {
+-        let mut crc = checksum::Crc32::new();
+-        let mut buf = Vec::new();
+-        Header {
+-            is_verified: false,
+-            ..self.clone()
+-        }
+-        .write_to(&mut buf)
+-        .unwrap();
+-        crc.update(&buf);
+-        crc.value() as u16
+-    }
+-    fn write_to<W>(&self, mut writer: W) -> io::Result<()>
++    /// Writes every header field except the trailing CRC16.
++    fn write_fields<W>(&self, mut writer: W) -> io::Result<()>
+     where
+         W: io::Write,
+     {
+@@ -382,8 +372,19 @@ impl Header {
+         if let Some(ref x) = self.comment {
+             writer.write_all(x.as_bytes_with_nul())?;
+         }
++        Ok(())
++    }
++    fn write_to<W>(&self, mut writer: W) -> io::Result<()>
++    where
++        W: io::Write,
++    {
++        // RFC 1952: the CRC16 covers all header bytes before it, including the
++        // FLG byte with FHCRC set.
++        let mut buf = Vec::new();
++        self.write_fields(&mut buf)?;
++        writer.write_all(&buf)?;
+         if self.is_verified {
+-            writer.write_all(&self.crc16().to_le_bytes())?;
++            writer.write_all(&crc16(&buf).to_le_bytes())?;
+         }
+         Ok(())
+     }
+@@ -393,6 +394,10 @@ impl Header {
+     {
+         let mut this = HeaderBuilder::new().finish();
+         let mut buf = [0; 2 + 1 + 1 + 4 + 1 + 1];
++        let mut reader = HeaderRecorder {
++            inner: &mut reader,
++            bytes: Vec::new(),
++        };
+         reader.read_exact(&mut buf)?;
+         let id = &buf[0..2];
+         if id != GZIP_ID {
+@@ -428,10 +433,10 @@ impl Header {
+         // so that random data from fuzzer can reach actually interesting code.
+         // Compilation flag 'fuzzing' is automatically set by all 3 Rust fuzzers.
+         if flags & F_HCRC != 0 && cfg!(not(fuzzing)) {
++            let expected = crc16(&reader.bytes);
+             let mut buf = [0; 2];
+             reader.read_exact(&mut buf)?;
+             let crc = u16::from_le_bytes(buf);
+-            let expected = this.crc16();
+             if crc != expected {
+                 return Err(invalid_data_error!(
+                     "CRC16 of GZIP header mismatched: value={}, \
+@@ -458,6 +463,27 @@ impl Header {
+ /// bytes; any further non-NUL byte is rejected.
+ const MAX_HEADER_STRING_LEN: usize = 64 * 1024;
+ 
++/// The low 16 bits of the CRC-32 of `header_bytes` (RFC 1952 FHCRC).
++fn crc16(header_bytes: &[u8]) -> u16 {
++    let mut crc = checksum::Crc32::new();
++    crc.update(header_bytes);
++    crc.value() as u16
++}
++
++/// Records the header bytes as they are read, so FHCRC is checked against the
++/// exact bytes in the stream rather than a re-serialization of the parsed header.
++struct HeaderRecorder<'a, R> {
++    inner: &'a mut R,
++    bytes: Vec<u8>,
++}
++impl<R: io::Read> io::Read for HeaderRecorder<'_, R> {
++    fn read(&mut self, buf: &mut [u8]) -> io::Result<usize> {
++        let n = self.inner.read(buf)?;
++        self.bytes.extend_from_slice(&buf[..n]);
++        Ok(n)
++    }
++}
++
+ fn read_cstring<R>(mut reader: R) -> io::Result<CString>
+ where
+     R: io::Read,
+@@ -931,6 +957,7 @@ pub struct Decoder<R> {
+     header: Header,
+     reader: deflate::Decoder<R>,
+     crc32: checksum::Crc32,
++    input_size: u32,
+     eos: bool,
+ }
+ impl<R> Decoder<R>
+@@ -1018,6 +1045,7 @@ where
+             header,
+             reader: deflate::Decoder::new(inner),
+             crc32: checksum::Crc32::new(),
++            input_size: 0,
+             eos: false,
+         }
+     }
+@@ -1026,6 +1054,7 @@ where
+         self.header = header;
+         self.reader.reset();
+         self.crc32 = checksum::Crc32::new();
++        self.input_size = 0;
+         self.eos = false;
+     }
+ }
+@@ -1039,6 +1068,7 @@ where
+         } else {
+             let read_size = self.reader.read(buf)?;
+             self.crc32.update(&buf[..read_size]);
++            self.input_size = self.input_size.wrapping_add(read_size as u32);
+             if read_size == 0 {
+                 if buf.is_empty() {
+                     return Ok(0);
+@@ -1055,6 +1085,12 @@ where
+                         self.crc32.value(),
+                         trailer.crc32
+                     ))
++                } else if cfg!(not(fuzzing)) && trailer.input_size != self.input_size {
++                    Err(invalid_data_error!(
++                        "ISIZE mismatched: value={}, expected={}",
++                        self.input_size,
++                        trailer.input_size
++                    ))
+                 } else {
+                     Ok(0)
+                 }
+@@ -1212,6 +1248,45 @@ mod tests {
+         encoder.finish().into_result()
+     }
+ 
++    #[test]
++    fn decode_header_crc_from_other_encoders() {
++        // FLG = FHCRC | FNAME. Accepted by GNU gzip (`gzip -t`) and Python's gzip module:
++        // the CRC16 covers the header bytes as they appear, including FHCRC in FLG.
++        let encoded = [
++            31, 139, 8, 10, 0, 0, 0, 0, 0, 3, 97, 46, 116, 120, 116, 0, 114, 217, 243, 72, 205,
++            201, 201, 87, 8, 207, 47, 202, 73, 81, 4, 0, 163, 28, 41, 28, 12, 0, 0, 0,
++        ];
++        let decoder = Decoder::new(&encoded[..]).unwrap();
++        assert!(decoder.header().is_verified());
++        assert_eq!(decode(&encoded).unwrap(), b"Hello World!");
++    }
++
++    #[test]
++    fn encode_header_crc_covers_written_bytes() {
++        let header = HeaderBuilder::new()
++            .verify()
++            .filename(CString::new("a.txt").unwrap())
++            .finish();
++        let mut buf = Vec::new();
++        header.write_to(&mut buf).unwrap();
++        let (fields, crc) = buf.split_at(buf.len() - 2);
++        assert_eq!(fields[3] & F_HCRC, F_HCRC);
++        let mut expected = checksum::Crc32::new();
++        expected.update(fields);
++        assert_eq!(
++            u16::from_le_bytes([crc[0], crc[1]]),
++            expected.value() as u16
++        );
++    }
++
++    #[test]
++    fn decode_rejects_isize_mismatch() {
++        let mut encoded = encode(b"Hello World!").unwrap();
++        let n = encoded.len();
++        encoded[n - 4] ^= 1; // ISIZE is the last four bytes
++        assert!(decode(&encoded).is_err());
++    }
++
+     #[test]
+     fn encode_works() {
+         let plain = b"Hello World! Hello GZIP!!";
+-- 
+2.55.0
+

@@ -1,0 +1,17 @@
+[package]
+name = "rust_harness"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+miniz_oxide = "*"
+libz-rs-sys = { version = "*", default-features = false, features = ["rust-allocator"] }
+zune-inflate = "*"
+libflate = "*"
+fdeflate = "*"
+yazi = "*"
+
+[profile.release]
+debug = 1
+overflow-checks = true

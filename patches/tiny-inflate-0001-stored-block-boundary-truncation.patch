@@ -1,0 +1,175 @@
+From 214e52ce1adee0d874623a49c93ac8fc81df3fef Mon Sep 17 00:00:00 2001
+From: James Byrne <660819+Frostbyrne@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 21:59:44 -0600
+Subject: [PATCH] Fix stored blocks on a byte boundary; reject truncated and
+ invalid input
+
+- Stored (uncompressed) blocks: the bit buffer kept one whole unread byte
+  when the block header ended exactly on a byte boundary (bitcount == 8),
+  so the first byte of LEN was skipped and valid streams failed with
+  'Data error'. This affects e.g. Go's compress/flate output, which ends
+  with an empty stored block, and zlib streams that switch to stored
+  blocks (fixes #4).
+- Reading past the end of the input returned zero bits, so truncated
+  input either produced garbage output without an error or looped
+  forever (fixes #8). Track how many bits were consumed and throw once
+  that exceeds the input; also bounds-check stored block lengths.
+- Throw on match distances before the start of the output and on the
+  reserved symbols 286/287 (length) and 30/31 (distance), which were
+  silently turned into wrong output.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018R3GxMonGhPup1bhyjYEFm
+---
+ index.js      | 33 +++++++++++++++++++++++++++++----
+ test/index.js | 44 ++++++++++++++++++++++++++++++++++++++++++++
+ 2 files changed, 73 insertions(+), 4 deletions(-)
+
+diff --git a/index.js b/index.js
+index 44d1151..119c2ec 100644
+--- a/index.js
++++ b/index.js
+@@ -150,6 +150,11 @@ function tinf_read_bits(d, num, base) {
+   return val + base;
+ }
+ 
++/* true if more bits were consumed than the source contains */
++function tinf_overrun(d) {
++  return d.sourceIndex * 8 - d.bitcount > d.source.length * 8;
++}
++
+ /* given a data stream and a tree, decode a symbol */
+ function tinf_decode_symbol(d, t) {
+   while (d.bitcount < 24) {
+@@ -247,6 +252,10 @@ function tinf_inflate_block_data(d, lt, dt) {
+   while (1) {
+     var sym = tinf_decode_symbol(d, lt);
+ 
++    /* stop at the end of the input instead of decoding zero bits forever */
++    if (tinf_overrun(d))
++      return TINF_DATA_ERROR;
++
+     /* check for end of block */
+     if (sym === 256) {
+       return TINF_OK;
+@@ -260,14 +269,26 @@ function tinf_inflate_block_data(d, lt, dt) {
+ 
+       sym -= 257;
+ 
++      /* length symbols 286 and 287 are invalid */
++      if (!(sym < 29))
++        return TINF_DATA_ERROR;
++
+       /* possibly get more bits from length code */
+       length = tinf_read_bits(d, length_bits[sym], length_base[sym]);
+ 
+       dist = tinf_decode_symbol(d, dt);
+ 
++      /* distance symbols 30 and 31 are invalid */
++      if (!(dist < 30))
++        return TINF_DATA_ERROR;
++
+       /* possibly get more bits from distance code */
+       offs = d.destLen - tinf_read_bits(d, dist_bits[dist], dist_base[dist]);
+ 
++      /* the distance must not point before the start of the output */
++      if (offs < 0)
++        return TINF_DATA_ERROR;
++
+       /* copy match */
+       for (i = offs; i < offs + length; ++i) {
+         d.dest[d.destLen++] = d.dest[i];
+@@ -281,8 +302,8 @@ function tinf_inflate_uncompressed_block(d) {
+   var length, invlength;
+   var i;
+   
+-  /* unread from bitbuffer */
+-  while (d.bitcount > 8) {
++  /* unread from bitbuffer (whole bytes only; what remains is padding) */
++  while (d.bitcount >= 8) {
+     d.sourceIndex--;
+     d.bitcount -= 8;
+   }
+@@ -301,6 +322,10 @@ function tinf_inflate_uncompressed_block(d) {
+ 
+   d.sourceIndex += 4;
+ 
++  /* check that the whole block is present */
++  if (d.sourceIndex + length > d.source.length)
++    return TINF_DATA_ERROR;
++
+   /* copy block */
+   for (i = length; i; --i)
+     d.dest[d.destLen++] = d.source[d.sourceIndex++];
+@@ -336,13 +361,13 @@ function tinf_uncompress(source, dest) {
+       case 2:
+         /* decompress block with dynamic huffman trees */
+         tinf_decode_trees(d, d.ltree, d.dtree);
+-        res = tinf_inflate_block_data(d, d.ltree, d.dtree);
++        res = tinf_overrun(d) ? TINF_DATA_ERROR : tinf_inflate_block_data(d, d.ltree, d.dtree);
+         break;
+       default:
+         res = TINF_DATA_ERROR;
+     }
+ 
+-    if (res !== TINF_OK)
++    if (res !== TINF_OK || tinf_overrun(d))
+       throw new Error('Data error');
+ 
+   } while (!bfinal);
+diff --git a/test/index.js b/test/index.js
+index f4e8c88..6bbe892 100644
+--- a/test/index.js
++++ b/test/index.js
+@@ -72,4 +72,48 @@ describe('tiny-inflate', function() {
+     inflate(input, out);
+     assert.deepEqual(out, new Uint8Array(uncompressed));
+   });
++
++  it('should handle uncompressed blocks that start on a byte boundary', function() {
++    // A sync flush ends the compressed data with an empty stored block. Depending on
++    // the prefix length, that block's header ends exactly on a byte boundary, which
++    // used to make the decoder skip the first byte of the stored length.
++    for (var n = 1; n <= 64; n++) {
++      var a = uncompressed.slice(0, n * 7);
++      var b = uncompressed.slice(n * 7, n * 7 + 300);
++      var part1 = zlib.deflateRawSync(a, { finishFlush: zlib.constants.Z_SYNC_FLUSH });
++      var part2 = zlib.deflateRawSync(b, { level: 0 });
++      var input = Buffer.concat([part1, part2]);
++      var expected = Buffer.concat([a, b]);
++      var out = Buffer.alloc(expected.length);
++      assert.deepEqual(inflate(input, out), expected, 'prefix length ' + a.length);
++    }
++  });
++
++  it('should throw on truncated input instead of returning garbage or hanging', function() {
++    var input = uncompressed.slice(0, 3000);
++    var full = zlib.deflateRawSync(input);
++    for (var n = 0; n < full.length; n++) {
++      var out = Buffer.alloc(input.length);
++      assert.throws(function() {
++        inflate(full.slice(0, n), out);
++      }, /Data error/, 'truncated to ' + n + ' bytes');
++    }
++  });
++
++  it('should throw on a distance before the start of the output', function() {
++    // fixed Huffman block: match of length 3 at distance 1 with no output yet
++    assert.throws(function() {
++      inflate(Buffer.from('030200', 'hex'), Buffer.alloc(16));
++    }, /Data error/);
++  });
++
++  it('should throw on invalid distance and length symbols', function() {
++    // 'a' followed by distance symbol 30, and 'a' followed by length symbol 286
++    ['4b043e00', '4b1c0300'].forEach(function(hex) {
++      assert.throws(function() {
++        inflate(Buffer.from(hex, 'hex'), Buffer.alloc(16));
++      }, /Data error/, hex);
++    });
++  });
+ });
++
+-- 
+2.55.0
+

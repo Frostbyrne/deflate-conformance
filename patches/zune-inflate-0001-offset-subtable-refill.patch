@@ -1,0 +1,100 @@
+From d38dd00823fe116948ba684f45b9baeaf33535c9 Mon Sep 17 00:00:00 2001
+From: James Byrne <660819+Frostbyrne@users.noreply.github.com>
+Date: Sun, 6 Dec 2026 21:59:45 -0600
+Subject: [PATCH] inflate: refill before decoding an offset subtable entry in
+ the fast loop
+
+In the fast loop a fast literal, a length code that needs a subtable and the
+offset table pointer can consume 38 of the 56+ buffered bits, leaving 18,
+while the remainder of a 15-bit offset codeword plus 13 extra bits needs up
+to 20. bits_left then underflows (debug_assert in drop_bits; wraps in
+release), the next refill advances the input position too far, and decoding
+either fails with CorruptData or panics with "range start index ... out of
+range" in BitStreamReader::refill_slow - on valid streams that zlib,
+libdeflate and miniz_oxide decode.
+
+Refill before decoding the offset subtable entry when fewer than 32 bits are
+buffered, as libdeflate does. The comment about this refill was still there
+but the refill itself was missing.
+
+Adds a 246-byte regression stream (dynamic block with an 11-bit literal,
+15-bit length code and 15-bit distance code with 13 extra bits).
+The pre-existing test failures on dev (32 passed / 30 failed, streaming
+decoder) are unchanged by this commit.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_018R3GxMonGhPup1bhyjYEFm
+---
+ crates/zune-inflate/src/decoder.rs            | 10 ++++--
+ .../tests/offset_subtable_refill.rs           | 36 +++++++++++++++++++
+ 2 files changed, 44 insertions(+), 2 deletions(-)
+ create mode 100644 crates/zune-inflate/tests/offset_subtable_refill.rs
+
+diff --git a/crates/zune-inflate/src/decoder.rs b/crates/zune-inflate/src/decoder.rs
+index 41f7acf..3ab05fd 100644
+--- a/crates/zune-inflate/src/decoder.rs
++++ b/crates/zune-inflate/src/decoder.rs
+@@ -864,10 +864,16 @@ impl<'a> DeflateDecoder<'a> {
+                         // offset requires a subtable
+                         if (entry & HUFFDEC_EXCEPTIONAL) != 0 {
+                             self.stream.drop_bits(OFFSET_TABLEBITS as u8);
++                            // A literal, a length that needed a subtable and the offset
++                            // table pointer can consume up to 38 bits, leaving as few as 18,
++                            // while the rest of a 15-bit offset codeword plus 13 extra bits
++                            // needs up to 20. Refill before decoding the offset subtable
++                            // entry (libdeflate does the same).
++                            if self.stream.bits_left < 32 {
++                                self.stream.refill();
++                            }
+                             let extra = self.stream.peek_var_bits(((entry >> 8) & 0x3F) as usize);
+                             entry = offset_decode_table[((entry >> 16) as usize + extra) & 511];
+-                            // refill to handle some weird edge case where we have
+-                            // less bits than needed for reading the lit-len
+                         }
+                         saved_bitbuf = self.stream.buffer;
+ 
+diff --git a/crates/zune-inflate/tests/offset_subtable_refill.rs b/crates/zune-inflate/tests/offset_subtable_refill.rs
+new file mode 100644
+index 0000000..7bee0d7
+--- /dev/null
++++ b/crates/zune-inflate/tests/offset_subtable_refill.rs
+@@ -0,0 +1,36 @@
++//! Regression test: a literal, a length that needs a subtable and an offset that
++//! needs a subtable can together consume more bits than the fast loop had buffered.
++//! The stream below is valid (zlib, miniz_oxide and libdeflate decode it); it used
++//! to underflow `bits_left` and panic with "range start index out of range".
++
++use zune_inflate::DeflateDecoder;
++
++/// Dynamic block: literal 'a' has an 11-bit code, length symbol 284 a 15-bit code
++/// and distance symbol 29 a 15-bit code (+13 extra bits). After 32 KiB of history
++/// it repeats `'a', match(len 257, dist 32768)`.
++const STREAM_HEX: &[&str] = &[
++    "edfd01902449922449228b9a47d6de030000000000000000000000000000000000000000000000000000000000000000",
++    "000000000000000000400300000000000000000000000000000000000000000000000000000000000000000000000000",
++    "00000000000000000000000000000000000000000000000000000000000000000000000000000000000c000000000000",
++    "000000000000003c21b1a87964f5ec3d000000000000c04b922449922449922449922449922449922449922449922449",
++    "9224499224499224499224499224499224499224499224fffbfffbffffffffdfffdffffffffffffefffefffffffff7ff",
++    "f7ffffffff7f",
++];
++
++fn stream() -> Vec<u8> {
++    let hex: String = STREAM_HEX.concat();
++    (0..hex.len())
++        .step_by(2)
++        .map(|i| u8::from_str_radix(&hex[i..i + 2], 16).unwrap())
++        .collect()
++}
++
++#[test]
++fn offset_subtable_after_length_subtable_does_not_underflow() {
++    let data = stream();
++    let expected = miniz_oxide::inflate::decompress_to_vec(&data).unwrap();
++    assert_eq!(expected.len(), 33799);
++
++    let out = DeflateDecoder::new(&data).decode_deflate().unwrap();
++    assert!(out == expected, "output differs from miniz_oxide");
++}
+-- 
+2.55.0
+
