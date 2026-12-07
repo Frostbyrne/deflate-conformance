@@ -16,7 +16,7 @@ Minimal reproducer: 43 bytes, a raw stream that decodes to `abba` ([repro](repro
 | Wuffs | `deflate: no Huffman codes` |
 
 **Real-world producers:**
-* The Rust `deflate` crate in `CompressionOptions::huffman_only()` mode emits an empty distance code in every block. Wuffs fails on all of that output except tiny inputs; 285 of 285 such streams failed in one CI round-trip shard. Older `png` crate releases built their Huffman-only compression option on this mode.
+* The Rust `deflate` crate in `CompressionOptions::huffman_only()` mode emits an empty distance code in every block. In one CI round-trip shard this produced 285 Wuffs failures across raw, zlib and gzip (only very small inputs decoded). Older `png` crate releases built their Huffman-only compression option on this mode.
 * zlib.js (imaya/zlib.js) emits empty distance codes for all-literal blocks.
 
 In that round-trip shard, Wuffs failed on 433 compressor outputs, 405 of them with "no Huffman codes". In the structural fuzzer this accounts for 61 of Wuffs' 104 rejections of valid streams (1,500 streams). The other 43 are the one-symbol literal/length case in [single-code-litlen-interop.md](single-code-litlen-interop.md).
