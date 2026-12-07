@@ -83,7 +83,7 @@ def main():
     # fuzz summary
     counts = collections.Counter()
     total_cases = 0
-    files = sorted(glob.glob(os.path.join(ROOT, "results", "decoderdiff", "ci-*.jsonl")))
+    files = sorted(glob.glob(os.path.join(ROOT, "results", "decoderdiff", "ci-*.jsonl")) + glob.glob(os.path.join(ROOT, "results", "decoderdiff", "local2-*.jsonl")))
     for path in files:
         base = os.path.basename(path).rsplit(".", 1)[0]
         try:

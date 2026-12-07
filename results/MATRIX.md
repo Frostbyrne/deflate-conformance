@@ -82,35 +82,35 @@ Probe notes:
 * `gzip/reserved-flag`: RFC 1952: reserved FLG bits must be zero
 * `gzip/multi-member`: RFC 1952 allows a series of members; one-member decoders return only the first
 
-## Structural fuzzing vs. zlib (18,000 generated streams)
+## Structural fuzzing vs. zlib (22,000 generated streams)
 
 Counts of disagreements with madler/zlib. REJECT = zlib accepts, library errors; ACCEPT = zlib rejects, library returns data; CORRUPT = both succeed with different output; PANIC/TIMEOUT are always bugs. "(valid stream)" = the generator emitted no deliberate violation.
 
 | library | ACCEPT | CORRUPT | CORRUPT (valid stream) | CRASH | PANIC | PANIC (valid stream) | REJECT | REJECT (valid stream) | TIMEOUT | TIMEOUT (valid stream) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| async-compression | 42 |  |  |  |  |  |  |  |  |  |
-| dotnet | 710 |  |  |  |  |  |  |  |  |  |
-| fdeflate | 1 |  |  |  |  |  |  | 140 |  |  |
-| fflate | 2193 |  |  |  |  |  |  |  |  |  |
-| flate2 | 42 |  |  |  |  |  |  |  |  |  |
-| isal | 107 |  |  |  |  |  |  |  |  |  |
-| libdeflate | 1055 |  |  |  |  |  |  |  |  |  |
-| libflate | 729 |  |  |  |  |  |  |  |  |  |
-| lodepng | 929 |  |  |  |  |  | 2 | 369 |  |  |
-| miniz | 885 |  |  |  |  |  |  |  |  |  |
-| rs-inflate | 3745 |  | 47 |  |  |  |  |  |  |  |
-| sinfl | 3065 | 15 | 180 | 3394 |  |  |  | 77 |  |  |
-| stb-image | 1249 |  |  |  |  |  |  |  |  |  |
-| tinf | 248 |  |  |  |  |  |  |  |  |  |
-| tiny-inflate | 825 |  |  |  |  |  | 10 | 133 | 975 | 1 |
-| tiny-inflate-fixed | 658 |  |  |  |  |  |  |  |  |  |
-| uzip | 1658 |  |  |  |  |  |  |  | 1448 |  |
-| uzlib | 1371 |  |  |  |  |  |  |  |  |  |
-| wuffs |  |  |  |  |  |  | 46 | 1214 |  |  |
-| yazi | 13 |  |  |  |  |  |  |  |  |  |
-| zig-std | 720 |  |  |  |  |  |  |  |  |  |
-| zlibjs | 1838 |  |  |  |  |  |  |  | 320 |  |
-| zune-inflate | 1055 |  |  |  | 5 | 7 |  | 1 |  |  |
+| async-compression | 55 |  |  |  |  |  |  |  |  |  |
+| dotnet | 883 |  |  |  |  |  |  |  |  |  |
+| fdeflate | 2 |  |  |  |  |  |  | 170 |  |  |
+| fflate | 2688 |  |  |  |  |  |  |  |  |  |
+| flate2 | 55 |  |  |  |  |  |  |  |  |  |
+| isal | 132 |  |  |  |  |  |  |  |  |  |
+| libdeflate | 1309 |  |  |  |  |  |  |  |  |  |
+| libflate | 903 |  |  |  |  |  |  |  |  |  |
+| lodepng | 1149 |  |  |  |  |  | 2 | 452 |  |  |
+| miniz | 1102 |  |  |  |  |  |  |  |  |  |
+| rs-inflate | 4575 |  | 55 |  |  |  |  |  |  |  |
+| sinfl | 3727 | 18 | 214 | 4185 |  |  |  | 91 |  |  |
+| stb-image | 1540 |  |  |  |  |  |  |  |  |  |
+| tinf | 302 |  |  |  |  |  |  |  |  |  |
+| tiny-inflate | 1024 |  |  |  |  |  | 12 | 166 | 1199 | 1 |
+| tiny-inflate-fixed | 812 |  |  |  |  |  |  |  |  |  |
+| uzip | 2066 |  |  |  |  |  |  |  | 1790 |  |
+| uzlib | 1690 |  |  |  |  |  |  |  |  |  |
+| wuffs |  |  |  |  |  |  | 55 | 1478 |  |  |
+| yazi | 15 |  |  |  |  |  |  |  |  |  |
+| zig-std | 865 |  |  |  |  |  |  |  |  |  |
+| zlibjs | 2275 |  |  |  |  |  |  |  | 396 |  |
+| zune-inflate | 1309 |  |  |  | 6 | 8 |  | 1 |  |  |
 
 Libraries not listed agreed with zlib on every generated stream.
 
