@@ -107,6 +107,37 @@ def main():
             out.append(f"| {i} | " + " | ".join(str(counts.get((i, c), "")) for c in cats) + " |")
         out.append("")
         out.append("Libraries not listed agreed with zlib on every generated stream.\n")
+    # round-trip summary
+    logs = sorted(glob.glob(os.path.join(ROOT, "results", "roundtrip-ci", "*.log")))
+    if logs:
+        rt = collections.Counter()
+        streams = 0
+        kinds = []
+        for path in logs:
+            kinds.append(os.path.basename(path)[len("roundtrip-"):-4].replace("_", ", "))
+            for line in open(path, errors="replace"):
+                if line.startswith("{"):
+                    try:
+                        streams += json.loads(line)["streams"]
+                    except Exception:
+                        pass
+                    continue
+                parts = line.split()
+                if len(parts) < 4:
+                    continue
+                if parts[0] in ("COMPRESSOR", "COMPRESS-FAIL"):
+                    size = parts[4].split("/")[-1].rstrip(":") if len(parts) > 4 else "?"
+                    rt[("compressor", parts[1], "empty input" if size == "0" else "non-empty input")] += 1
+                elif parts[0] == "DECOMPRESSOR":
+                    rt[("decoder", parts[1], "on " + parts[3])] += 1
+        out.append(f"## Round-trip suite ({streams:,} distinct valid streams; input kinds: {'; '.join(kinds)})\n")
+        out.append("Each compressor x format x level 0-9 over boundary-size inputs; zlib must reproduce the input, then "
+                   "every decoder must too. Rows count failures.\n")
+        out.append("| role | library | context | failures |")
+        out.append("|---|---|---|---|")
+        for (role, lib, ctx), n in sorted(rt.items(), key=lambda kv: (-kv[1])):
+            out.append(f"| {role} | {lib} | {ctx} | {n} |")
+        out.append("")
     path = os.path.join(ROOT, "results", "MATRIX.md")
     open(path, "w").write("\n".join(out))
     print(path)
