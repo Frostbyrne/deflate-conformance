@@ -28,6 +28,8 @@ Already-known issues the lab rediscovered independently: fflate's level-0 corrup
 
 ## Evidence
 
+**Scale (v1.0.1):** 37 implementations; 22,000 structurally generated streams; 489,432 distinct valid round-trip streams (every compressor × format × levels 0–9 × 15 input kinds at boundary sizes); 42 wrapper probes. Every library not listed in the fuzz table of the matrix agreed with zlib on every generated stream.
+
 Each finding has a write-up with versions, a minimal reproducer that uses the library's own API, the root cause, and for four of them (tiny-inflate, zune-inflate, lodepng, libflate) a patch with a test that fails before the fix and passes after. Zig has a standalone reproducer instead, because Zig does not accept LLM-written contributions: see [`findings/`](https://github.com/Frostbyrne/deflate-conformance/tree/master/findings) and [`patches/`](https://github.com/Frostbyrne/deflate-conformance/tree/master/patches).
 
 The lab has three parts:

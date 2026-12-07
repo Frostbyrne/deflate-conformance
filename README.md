@@ -4,7 +4,7 @@ A cross-implementation conformance and differential-testing lab for **DEFLATE (R
 
 These formats sit under PNG, HTTP `Content-Encoding`, zip, PDF, git, npm tarballs and WOFF fonts. Most projects use one of a few dozen independent implementations, and each is usually fuzzed alone, against itself. This lab runs **37 implementations in C, Rust, Go, JavaScript, C# and Zig** on the same inputs and compares their behaviour with madler/zlib, the de-facto reference.
 
-Write-up: **https://frostbyrne.github.io/deflate-conformance/** · Behaviour matrix: **[results/MATRIX.md](results/MATRIX.md)** · Upstream reports: [OUTREACH.md](OUTREACH.md)
+Scale: 22,000 generated streams, 489,432 valid round-trip streams, 42 probes. Write-up: **https://frostbyrne.github.io/deflate-conformance/** · Behaviour matrix: **[results/MATRIX.md](results/MATRIX.md)** · Upstream reports: [OUTREACH.md](OUTREACH.md)
 
 ## Confirmed findings
 

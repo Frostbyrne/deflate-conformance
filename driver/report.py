@@ -34,7 +34,7 @@ FOOTNOTES = {
     "tiny-inflate-fixed": "tiny-inflate 1.0.3 with patches/tiny-inflate-0001 applied (not a released version).",
     "stb-image-write": "level n maps to stb quality 5..8.",
     "isal": "levels above 3 map to ISA-L level 3.",
-    "zopfli": "numiterations=5 (default 15); compress-only.",
+    "zopfli": "numiterations=5 (default 15); compress-only; 1 MiB inputs exceed the 20 s harness timeout (expected for zopfli, not a bug).",
     "sinfl": "never detects end of input; results on truncated input depend on bytes after the buffer (harness pads with zeros and a guard page).",
     "tinf": "reads the zlib/gzip trailer from the end of the input buffer, so trailing bytes are rejected; gzip 'limit' derives from ISIZE.",
     "lodepng": "reads the Adler-32 from the last 4 bytes of the input.",

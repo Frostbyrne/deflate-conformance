@@ -14,7 +14,7 @@ Duplicates not refiled: sinfl (vurtun/lib #62/#66/#69/#70), miniz 286/287 (#402)
 Filing PRs/issues from this account is BLOCKED by the permission classifier (PR ×2, issue ×1). Do not retry. Everything is drafted in OUTREACH.md for the monitor/user.
 
 ## CI rules (shared account)
-max-parallel 2, jobs < 30 min, manual dispatch only (`gh workflow run conformance -f seeds_per_shard=1500 -f seed_base=N`). Run 47754709359: 4 of 5 round-trip shards folded in (391,626 streams). Remaining: out-6 (zeros,random,alpha2); when it completes, `gh run download 47754709359 -n out-6`, copy its log into results/roundtrip-ci/, rerun driver/report.py, commit.
+max-parallel 2, jobs < 30 min, manual dispatch only (`gh workflow run conformance -f seeds_per_shard=1500 -f seed_base=N`). Run 47754709359 complete: all 5 round-trip shards folded in (489,432 streams, 15 kinds). Fuzz: 22,000 streams (CI 18,000 + local 4,000). Released as v1.0.1.
 
 ## Rules learned
 - Commit author must be 660819+Frostbyrne@users.noreply.github.com (repo-local git config is set; global email is personal).

@@ -67,7 +67,7 @@ Harness notes:
 * **sinfl**: never detects end of input; results on truncated input depend on bytes after the buffer (harness pads with zeros and a guard page).
 * **wuffs**: v0.4.0-alpha.9 prerelease; FHCRC is skipped by design.
 * **isal**: levels above 3 map to ISA-L level 3.
-* **zopfli**: numiterations=5 (default 15); compress-only.
+* **zopfli**: numiterations=5 (default 15); compress-only; 1 MiB inputs exceed the 20 s harness timeout (expected for zopfli, not a bug).
 
 Probe notes:
 
@@ -114,28 +114,29 @@ Counts of disagreements with madler/zlib. REJECT = zlib accepts, library errors;
 
 Libraries not listed agreed with zlib on every generated stream.
 
-## Round-trip suite (391,626 distinct valid streams; input kinds: alpha16, text, period1; far32767, runs, mixed; period32768, period32769, far32768; period3, period258, period259)
+## Round-trip suite (489,432 distinct valid streams; input kinds: alpha16, text, period1; far32767, runs, mixed; period32768, period32769, far32768; period3, period258, period259; zeros, random, alpha2)
 
 Each compressor x format x level 0-9 over boundary-size inputs; zlib must reproduce the input, then every decoder must too. Rows count failures.
 
 | role | library | context | failures |
 |---|---|---|---|
-| decoder | lodepng | on go-stdlib | 1873 |
-| decoder | wuffs | on rs-deflate | 888 |
-| decoder | wuffs | on zlibjs | 551 |
-| compressor | dotnet | empty input | 360 |
-| compressor | sdefl | empty input | 240 |
-| compressor | stb-image-write | empty input | 120 |
-| decoder | wuffs | on libflate | 98 |
-| compressor | zlibjs | empty input | 72 |
-| compressor | zlibjs | non-empty input | 54 |
-| decoder | rs-inflate | on lodepng | 37 |
-| decoder | fdeflate | on libflate | 28 |
-| compressor | uzip | empty input | 24 |
-| compressor | fflate | non-empty input | 24 |
-| decoder | wuffs | on sdefl | 13 |
-| decoder | lodepng | on libflate | 12 |
-| decoder | rs-inflate | on zlibjs | 11 |
-| decoder | lodepng | on zlib | 4 |
-| decoder | fdeflate | on zlibjs | 4 |
-| decoder | rs-inflate | on libflate | 2 |
+| decoder | lodepng | on go-stdlib | 2436 |
+| decoder | wuffs | on rs-deflate | 1128 |
+| decoder | wuffs | on zlibjs | 653 |
+| compressor | dotnet | empty input | 450 |
+| compressor | sdefl | empty input | 300 |
+| compressor | stb-image-write | empty input | 150 |
+| decoder | wuffs | on libflate | 124 |
+| compressor | zlibjs | non-empty input | 108 |
+| compressor | zlibjs | empty input | 90 |
+| compressor | zopfli | non-empty input | 60 |
+| decoder | rs-inflate | on lodepng | 51 |
+| decoder | fdeflate | on libflate | 35 |
+| compressor | uzip | empty input | 30 |
+| compressor | fflate | non-empty input | 30 |
+| decoder | wuffs | on sdefl | 20 |
+| decoder | lodepng | on libflate | 15 |
+| decoder | rs-inflate | on zlibjs | 15 |
+| decoder | rs-inflate | on libflate | 6 |
+| decoder | lodepng | on zlib | 5 |
+| decoder | fdeflate | on zlibjs | 5 |

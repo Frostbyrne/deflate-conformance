@@ -7,7 +7,7 @@ authors:
 type: software
 repository-code: "https://github.com/Frostbyrne/deflate-conformance"
 license: MIT
-version: "1.0.0"
+version: "1.0.1"
 date-released: "2026-12-07"
 keywords: [deflate, zlib, gzip, conformance, differential-testing, fuzzing, rfc1951, rfc1950, rfc1952]
 abstract: >-
