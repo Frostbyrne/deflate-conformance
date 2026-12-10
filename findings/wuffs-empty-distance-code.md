@@ -1,6 +1,6 @@
 # Wuffs std/deflate rejects literal-only blocks with an empty distance code ("no Huffman codes")
 
-**Status:** confirmed on Wuffs v0.4.0-alpha.9 (`release/c/wuffs-v0.4.c`). No existing issue found; the closest is google/wuffs#66, a related single-code-distance case fixed in 2022. Ready-to-file text is in [OUTREACH.md](../OUTREACH.md).
+**Status:** FIXED upstream in google/wuffs 62d7262 (2026-10-27, after alpha.9) and still fixed on main 2d3f9c7 (2026-12-08); verified 2026-12-09, see [repro/wuffs-62d7262/RESULTS.md](repro/wuffs-62d7262/RESULTS.md). Main (c69758c) accepts the all-zero distance code only when HDIST=1. Originally confirmed on Wuffs v0.4.0-alpha.9 (`release/c/wuffs-v0.4.c`). No existing issue found; the closest is google/wuffs#66, a related single-code-distance case fixed in 2022. Ready-to-file text is in [OUTREACH.md](../OUTREACH.md).
 
 RFC 1951 §3.2.7: *"One distance code of zero bits means that there are no distance codes used at all (the data is all literals)."* Wuffs returns `#deflate: no Huffman codes` for a dynamic block with HDIST=1 and that single distance code length set to 0, even when the block contains no matches.
 

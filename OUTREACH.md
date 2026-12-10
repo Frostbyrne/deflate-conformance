@@ -102,3 +102,4 @@ patched = []
 | 2026-12-07 | lodepng#238 | FIXED by maintainer in 18105343a8 (with test). Verified: empty stored block, 50/50 Go raw outputs, 369/369 CI rejections. One thank-you comment posted. |
 
 | 2026-12-08 | etemesi254/zune-image#566 MERGED (zune-inflate fix from the conformance lab) | merged upstream |
+| 2026-12-09 | google/wuffs#306 | FIXED upstream in 62d7262 (after alpha.9); verified at 62d7262 and main 2d3f9c7: repro OK, zlib.js 208->1 and sdefl 11->0 round-trip failures (the 1 left is #305). main narrows to HDIST=1 (c69758c): 9 synthetic HDIST>1 all-zero streams rejected. Replied once. |
