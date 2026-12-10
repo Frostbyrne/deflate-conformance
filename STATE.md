@@ -1,4 +1,4 @@
-# Session state (for resume): 2026-12-07
+# Session state (for resume): 2026-12-10
 
 ## Published
 - Repo: https://github.com/Frostbyrne/deflate-conformance (public, MIT, CITATION.cff, topics)
@@ -11,7 +11,7 @@ tiny-inflate (patch), zune-inflate ×2 (patches 0001, 0002), inflate crate (arch
 Duplicates not refiled: sinfl (vurtun/lib #62/#66/#69/#70), miniz 286/287 (#402), fflate #314, .NET #122928/#72726.
 
 ## Outreach
-Filing PRs/issues from this account is BLOCKED by the permission classifier (PR ×2, issue ×1). Do not retry. Everything is drafted in OUTREACH.md for the monitor/user.
+Standing approval later relayed; filings done (see OUTREACH.md Log). Outcomes as of 2026-12-10: lodepng#238 FIXED, zune-image#566 MERGED, wuffs#306 FIXED, libflate#95 maintainer considering, fdeflate#92 closed (image-rs org LLM policy). Zig and stb not fileable (AI policy).
 
 ## CI rules (shared account)
 max-parallel 2, jobs < 30 min, manual dispatch only (`gh workflow run conformance -f seeds_per_shard=1500 -f seed_base=N`). Run 47754709359 complete: all 5 round-trip shards folded in (489,432 streams, 15 kinds). Fuzz: 22,000 streams (CI 18,000 + local 4,000). Released as v1.0.1.
@@ -24,3 +24,5 @@ max-parallel 2, jobs < 30 min, manual dispatch only (`gh workflow run conformanc
 ## Possible next steps
 - Fold remaining round-trip shards into the matrix (v1.0.1).
 - More seeds via manual dispatch (new seed_base) when the Actions pool is free.
+
+- 2026-12-10: orphan round-trip suite (pid 3031351) no longer running; all 5 shards already folded via CI run 47754709359 (v1.0.1). No smoke-test rerun needed.
