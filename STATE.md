@@ -26,3 +26,8 @@ max-parallel 2, jobs < 30 min, manual dispatch only (`gh workflow run conformanc
 - More seeds via manual dispatch (new seed_base) when the Actions pool is free.
 
 - 2026-12-10: orphan round-trip suite (pid 3031351) no longer running; all 5 shards already folded via CI run 47754709359 (v1.0.1). No smoke-test rerun needed.
+- 2026-12-11: round-trip smoke rerun (the one killed during the Paseo move): `driver/roundtrip.py --mode random --seed 424242 --count 20 --levels 1,6,9 --max-size 70000`, on the 20 decoders and 14 compressors whose harness binaries are still built (the Rust/flate2-family binaries were cleaned and are regenerable with build.sh). 2,160 streams, 98 decoder disagreements, all in known classes:
+  - lodepng: 36, Go's empty final stored block (fixed upstream 95678a9; the harness pins the old release)
+  - sinfl: 54, known vurtun/lib #62/#66/#69/#70
+  - wuffs: 8, "no Huffman codes", #306 (fixed upstream after alpha.9; pinned)
+  No new failure classes.
