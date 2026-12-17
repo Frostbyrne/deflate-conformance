@@ -31,3 +31,10 @@ max-parallel 2, jobs < 30 min, manual dispatch only (`gh workflow run conformanc
   - sinfl: 54, known vurtun/lib #62/#66/#69/#70
   - wuffs: 8, "no Huffman codes", #306 (fixed upstream after alpha.9; pinned)
   No new failure classes.
+- 2026-12-17: round-trip smoke rerun on the FULL implementation set. The two Rust harnesses (rust, rust2; 8 implementations) were rebuilt from their pinned Cargo.lock. Same command, seed 424242: 4,080 streams, 160 decoder disagreements, all in documented classes:
+  - lodepng: 36 (fixed upstream, harness pinned)
+  - sinfl: 83 (vurtun/lib #62/#66/#69/#70)
+  - Wuffs: 30 (#305/#306, fixed in v0.4.0-alpha.13, harness pinned at alpha.9)
+  - tiny-inflate: 4 (stored block on a byte boundary, #4/#8, PR #15)
+  - rs-inflate: 7 (archived inflate crate returns empty output)
+  No new failure classes.
